@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protótipo ERP Escolar - Simulação Funcional</title>
+    <!-- Tailwind CSS via CDN para estilização rápida -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        /* Estilos customizados para simular look de ERP */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; }
+        .sidebar-item { transition: all 0.2s; cursor: pointer; }
+        .sidebar-item:hover, .sidebar-item.active { background-color: #374151; border-left: 4px solid #3b82f6; }
+        .card { transition: transform 0.2s; }
+        .card:hover { transform: translateY(-2px); }
+        .hidden-section { display: none; }
+        
+        /* Modal transitions */
+        .modal { transition: opacity 0.25s ease; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden" onload="app.init()">
+
+    <!-- Sidebar (Menu Lateral) -->
+    <aside class="w-64 bg-gray-900 text-white flex flex-col shadow-lg">
+        <div class="h-16 flex items-center justify-center border-b border-gray-700 bg-gray-800">
+            <i class="fa-solid fa-cube text-blue-500 text-2xl mr-2"></i>
+            <span class="text-xl font-bold">EduERP</span>
+        </div>
+        
+        <nav class="flex-1 py-4">
+            <div onclick="app.navigate('dashboard')" id="nav-dashboard" class="sidebar-item active px-6 py-3 flex items-center">
+                <i class="fa-solid fa-chart-line w-6"></i> <span>Dashboard</span>
+            </div>
+            <div onclick="app.navigate('vendas')" id="nav-vendas" class="sidebar-item px-6 py-3 flex items-center">
+                <i class="fa-solid fa-cart-shopping w-6"></i> <span>Vendas (Pedidos)</span>
+            </div>
+            <div onclick="app.navigate('estoque')" id="nav-estoque" class="sidebar-item px-6 py-3 flex items-center">
+                <i class="fa-solid fa-dolly w-6"></i> <span>Estoque & Logística</span>
+            </div>
+            <div onclick="app.navigate('produtos')" id="nav-produtos" class="sidebar-item px-6 py-3 flex items-center">
+                <i class="fa-solid fa-box-open w-6"></i> <span>Produtos</span>
+            </div>
+            <div onclick="app.navigate('parceiros')" id="nav-parceiros" class="sidebar-item px-6 py-3 flex items-center">
+                <i class="fa-solid fa-address-book w-6"></i> <span>Clientes/Fornecedores</span>
+            </div>
+            <div onclick="app.navigate('financeiro')" id="nav-financeiro" class="sidebar-item px-6 py-3 flex items-center">
+                <i class="fa-solid fa-file-invoice-dollar w-6"></i> <span>Financeiro</span>
+            </div>
+            <div onclick="app.navigate('rh')" id="nav-rh" class="sidebar-item px-6 py-3 flex items-center">
+                <i class="fa-solid fa-users w-6"></i> <span>RH (Folha)</span>
+            </div>
+        </nav>
+
+        <div class="p-4 border-t border-gray-700 text-sm text-gray-400">
+            <p>Usuário: Admin</p>
+            <p>Empresa: Modelo 01</p>
+            <button onclick="app.resetData()" class="mt-2 text-xs text-red-400 hover:text-red-300 underline">Resetar Dados</button>
+        </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 flex flex-col h-screen overflow-y-auto">
+        <!-- Topbar -->
+        <header class="h-16 bg-white shadow-sm flex items-center justify-between px-6 z-10">
+            <h2 id="page-title" class="text-xl font-semibold text-gray-800">Visão Geral</h2>
+            <div class="flex items-center space-x-4">
+                <button class="p-2 text-gray-500 hover:text-blue-600"><i class="fa-solid fa-bell"></i></button>
+                <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">A</div>
+            </div>
+        </header>
+
+        <!-- Área de Telas -->
+        <div class="p-6">
+
+            <!-- TELA 1: DASHBOARD -->
+            <section id="view-dashboard" class="">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                    <div class="card bg-white p-4 rounded-lg shadow border-l-4 border-green-500">
+                        <p class="text-gray-500 text-sm">Faturamento (Receita)</p>
+                        <h3 class="text-2xl font-bold text-gray-800" id="dash-receita">R$ 0,00</h3>
+                    </div>
+                    <div class="card bg-white p-4 rounded-lg shadow border-l-4 border-red-500">
+                        <p class="text-gray-500 text-sm">Contas a Pagar</p>
+                        <h3 class="text-2xl font-bold text-gray-800" id="dash-despesa">R$ 0,00</h3>
+                    </div>
+                    <div class="card bg-white p-4 rounded-lg shadow border-l-4 border-blue-500">
+                        <p class="text-gray-500 text-sm">Pedidos Realizados</p>
+                        <h3 class="text-2xl font-bold text-gray-800" id="dash-pedidos">0</h3>
+                    </div>
+                    <div class="card bg-white p-4 rounded-lg shadow border-l-4 border-yellow-500">
+                        <p class="text-gray-500 text-sm">Alertas de Estoque</p>
+                        <h3 class="text-2xl font-bold text-gray-800" id="dash-alerta">0 Itens</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-bold mb-4 text-gray-700">Fluxo de Caixa (Previsão)</h3>
+                    <div class="h-48 bg-gray-50 flex items-end justify-around pb-2 border-b">
+                         <!-- Gráfico estático apenas visual para protótipo, mas os valores acima são dinâmicos -->
+                        <div class="w-16 bg-blue-200 h-24 rounded-t mx-1 relative group"><span class="absolute -top-6 left-2 text-xs">Sem 1</span></div>
+                        <div class="w-16 bg-blue-300 h-32 rounded-t mx-1 relative group"><span class="absolute -top-6 left-2 text-xs">Sem 2</span></div>
+                        <div class="w-16 bg-blue-500 h-40 rounded-t mx-1 relative group"><span class="absolute -top-6 left-2 text-xs">Sem 3</span></div>
+                        <div class="w-16 bg-blue-400 h-36 rounded-t mx-1 relative group"><span class="absolute -top-6 left-2 text-xs">Sem 4</span></div>
+                    </div>
+                    <p class="text-center text-xs text-gray-400 mt-2">Movimentação Mensal Simulada</p>
+                </div>
+            </section>
+
+            <!-- TELA 2: VENDAS (PEDIDO) -->
+            <section id="view-vendas" class="hidden-section">
+                <div class="bg-white rounded-lg shadow p-6 mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-bold text-gray-700">Novo Pedido de Venda</h3>
+                        <span class="bg-yellow-100 text-yellow-800 text-xs font-semibold px-2.5 py-0.5 rounded">Status: Em Aberto</span>
+                    </div>
+
+                    <!-- Formulário de Cabeçalho -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Cliente</label>
+                            <select id="venda-cliente" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                                <!-- Populado via JS -->
+                            </select>
+                            <p class="text-xs text-gray-400 mt-1">Busca apenas parceiros do tipo "Cliente".</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Data Emissão</label>
+                            <input type="date" id="venda-data" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Vendedor</label>
+                            <input type="text" value="Aluno Logado" disabled class="mt-1 block w-full bg-gray-100 border border-gray-300 rounded-md shadow-sm p-2">
+                        </div>
+                    </div>
+
+                    <!-- Adição de Itens -->
+                    <div class="bg-blue-50 p-4 rounded mb-4 border border-blue-100">
+                        <h4 class="text-sm font-bold text-blue-800 mb-2">Adicionar Produto</h4>
+                        <div class="flex gap-2 items-end">
+                            <div class="flex-1">
+                                <label class="text-xs text-gray-600">Produto</label>
+                                <select id="venda-produto-select" class="w-full border p-2 rounded text-sm">
+                                    <!-- Populado via JS -->
+                                </select>
+                            </div>
+                            <div class="w-24">
+                                <label class="text-xs text-gray-600">Qtd</label>
+                                <input type="number" id="venda-qtd" class="w-full border p-2 rounded text-sm" value="1" min="1">
+                            </div>
+                            <button onclick="app.vendas.adicionarItem()" class="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700">
+                                <i class="fa-solid fa-plus"></i> Adicionar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Itens do Pedido -->
+                    <div class="border rounded-md p-4 bg-gray-50 mb-4">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-gray-200">
+                                <tr>
+                                    <th class="p-2">Produto</th>
+                                    <th class="p-2 w-24">Qtd</th>
+                                    <th class="p-2 w-32">Preço Un.</th>
+                                    <th class="p-2 w-32">Total</th>
+                                    <th class="p-2 w-10"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="lista-itens-carrinho">
+                                <!-- Itens adicionados via JS -->
+                                <tr id="carrinho-vazio">
+                                    <td colspan="5" class="p-4 text-center text-gray-500 italic">Nenhum item adicionado ao pedido.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="mt-4 flex justify-end items-center">
+                            <span class="mr-4 text-gray-600">Total do Pedido:</span>
+                            <span class="text-2xl font-bold text-blue-600" id="total-pedido-display">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end space-x-3">
+                        <button onclick="app.vendas.limparCarrinho()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300">Limpar</button>
+                        <button onclick="app.vendas.finalizarVenda()" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 shadow-lg">
+                            <i class="fa-solid fa-check mr-2"></i> Finalizar Venda
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+             <!-- TELA 3: ESTOQUE -->
+             <section id="view-estoque" class="hidden-section">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <!-- Painel de Ações -->
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h3 class="text-lg font-bold text-gray-700 mb-4 border-b pb-2">Movimentação Manual</h3>
+                        <div class="flex gap-2 mb-4">
+                            <button onclick="app.estoque.abrirModal('Entrada')" class="flex-1 bg-green-100 text-green-700 py-3 rounded hover:bg-green-200 font-semibold border border-green-200">
+                                <i class="fa-solid fa-arrow-up mr-2"></i> Registrar Entrada
+                            </button>
+                            <button onclick="app.estoque.abrirModal('Saida')" class="flex-1 bg-red-100 text-red-700 py-3 rounded hover:bg-red-200 font-semibold border border-red-200">
+                                <i class="fa-solid fa-arrow-down mr-2"></i> Registrar Saída
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-500">Utilize "Entrada" para compras e "Saída" para ajustes, perdas ou uso interno. Vendas registram saída automaticamente.</p>
+                    </div>
+
+                    <!-- Resumo Rápido -->
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h3 class="text-lg font-bold text-gray-700 mb-4 border-b pb-2">Status do Depósito</h3>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-gray-600">Total de Itens Cadastrados:</span>
+                            <span class="font-bold text-xl" id="est-total-itens">0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Valor Total em Estoque:</span>
+                            <span class="font-bold text-xl text-blue-600" id="est-valor-total">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Histórico de Movimentações (Kardex) -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-bold text-gray-700 mb-4">Histórico de Movimentações</h3>
+                    <table class="w-full text-sm text-left text-gray-500">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+                            <tr>
+                                <th class="px-6 py-3">Data</th>
+                                <th class="px-6 py-3">Tipo</th>
+                                <th class="px-6 py-3">Produto</th>
+                                <th class="px-6 py-3">Qtd</th>
+                                <th class="px-6 py-3">Localização</th>
+                                <th class="px-6 py-3">Motivo/Obs</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-movimentacoes">
+                            <!-- JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TELA 4: PRODUTOS -->
+            <section id="view-produtos" class="hidden-section">
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex justify-between mb-4">
+                        <div class="flex space-x-2">
+                            <input type="text" id="busca-produto" onkeyup="app.produtos.filtrar()" placeholder="Pesquisar..." class="border p-2 rounded w-64">
+                        </div>
+                        <button onclick="app.produtos.abrirModal()" class="bg-green-600 text-white px-4 py-2 rounded flex items-center hover:bg-green-700">
+                            <i class="fa-solid fa-plus mr-2"></i> Incluir Cadastro
+                        </button>
+                    </div>
+                    <table class="w-full text-sm text-left text-gray-500">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+                            <tr>
+                                <th class="px-6 py-3">SKU</th>
+                                <th class="px-6 py-3">Descrição</th>
+                                <th class="px-6 py-3">Localização</th>
+                                <th class="px-6 py-3">Preço Custo</th>
+                                <th class="px-6 py-3">Preço Venda</th>
+                                <th class="px-6 py-3">Estoque</th>
+                                <th class="px-6 py-3">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-produtos">
+                            <!-- Renderizado via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TELA 7: PARCEIROS -->
+            <section id="view-parceiros" class="hidden-section">
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex justify-between mb-4">
+                        <h3 class="text-lg font-bold text-gray-700">Gestão de Clientes e Fornecedores</h3>
+                        <button onclick="app.parceiros.abrirModal()" class="bg-blue-600 text-white px-4 py-2 rounded flex items-center hover:bg-blue-700">
+                            <i class="fa-solid fa-plus mr-2"></i> Novo Parceiro
+                        </button>
+                    </div>
+                    <table class="w-full text-sm text-left text-gray-500">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+                            <tr>
+                                <th class="px-6 py-3">Nome / Razão Social</th>
+                                <th class="px-6 py-3">CPF / CNPJ</th>
+                                <th class="px-6 py-3">Tipo</th>
+                                <th class="px-6 py-3">Telefone</th>
+                                <th class="px-6 py-3">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-parceiros">
+                            <!-- JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TELA 5: FINANCEIRO -->
+            <section id="view-financeiro" class="hidden-section">
+                <div class="bg-white rounded-lg shadow p-6">
+                    
+                    <!-- Contas a Receber -->
+                    <div class="mb-8">
+                        <h3 class="text-lg font-bold mb-4 text-gray-700 border-b pb-2">Contas a Receber (Vendas)</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left text-gray-500">
+                                <thead class="text-xs text-gray-700 uppercase bg-blue-100">
+                                    <tr>
+                                        <th class="px-6 py-3">Data</th>
+                                        <th class="px-6 py-3">Cliente</th>
+                                        <th class="px-6 py-3">Origem</th>
+                                        <th class="px-6 py-3">Valor</th>
+                                        <th class="px-6 py-3">Status</th>
+                                        <th class="px-6 py-3">Ação</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-financeiro-receber">
+                                    <!-- JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Contas a Pagar -->
+                    <div>
+                        <div class="flex justify-between items-center mb-4 border-b pb-2">
+                            <h3 class="text-lg font-bold text-gray-700">Contas a Pagar (Despesas/RH/Fiscal)</h3>
+                            <button onclick="app.financeiro.abrirModalDespesa()" class="text-sm bg-red-600 text-white hover:bg-red-700 px-3 py-1 rounded transition">
+                                <i class="fa-solid fa-plus mr-1"></i> Lançar Despesa Manual
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left text-gray-500">
+                                <thead class="text-xs text-gray-700 uppercase bg-red-100">
+                                    <tr>
+                                        <th class="px-6 py-3">Vencimento</th>
+                                        <th class="px-6 py-3">Descrição</th>
+                                        <th class="px-6 py-3">Categoria</th>
+                                        <th class="px-6 py-3">Valor</th>
+                                        <th class="px-6 py-3">Status</th>
+                                        <th class="px-6 py-3">Ação</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-financeiro-pagar">
+                                    <!-- JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TELA 6: RH (Calculadora de Folha) -->
+            <section id="view-rh" class="hidden-section">
+                <div class="bg-white rounded-lg shadow p-6 max-w-4xl mx-auto">
+                    <h3 class="text-xl font-bold text-gray-700 mb-6 border-b pb-2">Calculadora de Folha de Pagamento</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Formulário de Cálculo -->
+                        <div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700">Referência / Descrição</label>
+                                <input type="text" id="rh-desc" placeholder="Ex: Folha de Pagamento - Abril/2026" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                            </div>
+
+                            <div class="mb-4 p-4 bg-gray-50 rounded border">
+                                <h4 class="text-sm font-bold text-gray-600 mb-2">Proventos (+)</h4>
+                                <div class="mb-2">
+                                    <label class="block text-xs text-gray-500">Salário Base</label>
+                                    <input type="number" id="rh-salario" class="w-full border p-2 rounded" placeholder="0.00" oninput="app.rh.calcular()">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-500">Outros (Horas Extras, Bônus)</label>
+                                    <input type="number" id="rh-extras" class="w-full border p-2 rounded" placeholder="0.00" oninput="app.rh.calcular()">
+                                </div>
+                            </div>
+
+                            <div class="mb-4 p-4 bg-gray-50 rounded border">
+                                <h4 class="text-sm font-bold text-gray-600 mb-2">Descontos (-)</h4>
+                                
+                                <div class="grid grid-cols-2 gap-2 mb-2">
+                                    <div>
+                                        <label class="block text-xs text-gray-500">INSS</label>
+                                        <input type="number" id="rh-desc-inss" class="w-full border p-2 rounded" placeholder="0.00" oninput="app.rh.calcular()">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-500">IRRF</label>
+                                        <input type="number" id="rh-desc-irrf" class="w-full border p-2 rounded" placeholder="0.00" oninput="app.rh.calcular()">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 mb-2">
+                                    <div>
+                                        <label class="block text-xs text-gray-500">Benefícios (VT/VR)</label>
+                                        <input type="number" id="rh-desc-beneficios" class="w-full border p-2 rounded" placeholder="0.00" oninput="app.rh.calcular()">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-500">Outros / Faltas</label>
+                                        <input type="number" id="rh-desc-outros" class="w-full border p-2 rounded" placeholder="0.00" oninput="app.rh.calcular()">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Resumo e Ação -->
+                        <div class="flex flex-col justify-between">
+                            <div class="bg-blue-50 p-6 rounded-lg border border-blue-100 h-full">
+                                <h4 class="text-lg font-bold text-blue-900 mb-4">Resumo da Folha</h4>
+                                
+                                <div class="flex justify-between mb-2 text-sm">
+                                    <span class="text-gray-600">Total Proventos:</span>
+                                    <span class="font-bold text-gray-800" id="rh-total-proventos">R$ 0,00</span>
+                                </div>
+                                <div class="flex justify-between mb-4 text-sm">
+                                    <span class="text-gray-600">Total Descontos:</span>
+                                    <span class="font-bold text-red-600" id="rh-total-descontos">- R$ 0,00</span>
+                                </div>
+                                
+                                <div class="border-t border-blue-200 pt-4 mt-2">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-lg font-bold text-blue-900">Total Líquido:</span>
+                                        <span class="text-2xl font-bold text-blue-600" id="rh-total-liquido">R$ 0,00</span>
+                                    </div>
+                                    <p class="text-xs text-blue-400 mt-1 text-right">Valor a ser lançado no Financeiro</p>
+                                </div>
+                            </div>
+
+                            <button onclick="app.rh.lancarFinanceiro()" class="mt-4 w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 shadow-lg font-bold flex justify-center items-center">
+                                <i class="fa-solid fa-money-bill-transfer mr-2"></i> Lançar Despesa no Financeiro
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- MODAIS -->
+
+    <!-- Modal Novo Produto -->
+    <div id="modal-produto" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50 modal">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-96">
+            <h3 class="text-lg font-bold mb-4">Novo Produto</h3>
+            <input type="text" id="prod-nome" placeholder="Nome do Produto" class="w-full border p-2 mb-2 rounded">
+            
+            <div class="flex gap-2">
+                <input type="text" id="prod-sku" placeholder="SKU" class="w-1/3 border p-2 mb-2 rounded">
+                <input type="text" id="prod-local" placeholder="Local (Ex: Corredor A)" class="w-2/3 border p-2 mb-2 rounded bg-yellow-50">
+            </div>
+
+            <div class="flex gap-2">
+                <input type="number" id="prod-custo" placeholder="Preço Custo" class="w-1/2 border p-2 mb-2 rounded" step="0.01">
+                <input type="number" id="prod-preco" placeholder="Preço Venda" class="w-1/2 border p-2 mb-2 rounded" step="0.01">
+            </div>
+            <input type="number" id="prod-estoque" placeholder="Estoque Inicial" class="w-full border p-2 mb-2 rounded">
+            <div class="flex justify-end gap-2 mt-4">
+                <button onclick="document.getElementById('modal-produto').classList.add('hidden'); document.getElementById('modal-produto').classList.remove('flex')" class="px-4 py-2 bg-gray-200 rounded">Cancelar</button>
+                <button onclick="app.produtos.salvar()" class="px-4 py-2 bg-green-600 text-white rounded">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Novo Parceiro -->
+    <div id="modal-parceiro" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50 modal">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-96">
+            <h3 class="text-lg font-bold mb-4">Novo Parceiro</h3>
+            <label class="block text-xs text-gray-600">Nome / Razão Social</label>
+            <input type="text" id="parc-nome" class="w-full border p-2 mb-2 rounded">
+            
+            <label class="block text-xs text-gray-600">CPF / CNPJ</label>
+            <input type="text" id="parc-doc" class="w-full border p-2 mb-2 rounded">
+
+            <label class="block text-xs text-gray-600">Tipo de Parceiro</label>
+            <select id="parc-tipo" class="w-full border p-2 mb-2 rounded bg-blue-50">
+                <option value="Cliente">Cliente</option>
+                <option value="Fornecedor">Fornecedor</option>
+                <option value="Ambos">Ambos</option>
+            </select>
+
+            <label class="block text-xs text-gray-600">Telefone / Contato</label>
+            <input type="text" id="parc-tel" class="w-full border p-2 mb-2 rounded">
+
+            <div class="flex justify-end gap-2 mt-4">
+                <button onclick="document.getElementById('modal-parceiro').classList.add('hidden'); document.getElementById('modal-parceiro').classList.remove('flex')" class="px-4 py-2 bg-gray-200 rounded">Cancelar</button>
+                <button onclick="app.parceiros.salvar()" class="px-4 py-2 bg-blue-600 text-white rounded">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Movimentação de Estoque -->
+    <div id="modal-estoque" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50 modal">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-96">
+            <h3 class="text-lg font-bold mb-4" id="titulo-modal-estoque">Registrar Movimentação</h3>
+            <input type="hidden" id="est-tipo">
+            
+            <label class="block text-xs text-gray-600">Produto</label>
+            <select id="est-produto" class="w-full border p-2 mb-2 rounded">
+                <!-- Populado JS -->
+            </select>
+
+            <label class="block text-xs text-gray-600">Quantidade</label>
+            <input type="number" id="est-qtd" class="w-full border p-2 mb-2 rounded" placeholder="0" min="1">
+            
+            <label class="block text-xs text-gray-600">Motivo / Observação</label>
+            <input type="text" id="est-obs" class="w-full border p-2 mb-4 rounded" placeholder="Ex: Compra NF 101, Quebra, Inventário">
+
+            <div class="flex justify-end gap-2 mt-4">
+                <button onclick="document.getElementById('modal-estoque').classList.add('hidden'); document.getElementById('modal-estoque').classList.remove('flex')" class="px-4 py-2 bg-gray-200 rounded">Cancelar</button>
+                <button onclick="app.estoque.salvar()" class="px-4 py-2 bg-blue-600 text-white rounded">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nova Despesa -->
+    <div id="modal-despesa" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50 modal">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-96">
+            <h3 class="text-lg font-bold mb-4">Lançar Despesa Manual</h3>
+            <label class="block text-xs text-gray-600">Descrição</label>
+            <input type="text" id="desp-desc" placeholder="Ex: Folha Pagamento Abril" class="w-full border p-2 mb-2 rounded">
+            
+            <label class="block text-xs text-gray-600">Categoria</label>
+            <select id="desp-cat" class="w-full border p-2 mb-2 rounded">
+                <option value="RH">Recursos Humanos (Folha/Benefícios)</option>
+                <option value="Fiscal">Impostos e Taxas</option>
+                <option value="Operacional">Despesas Operacionais</option>
+                <option value="Fornecedor">Pagamento Fornecedor</option>
+            </select>
+            
+            <label class="block text-xs text-gray-600">Valor (R$)</label>
+            <input type="number" id="desp-valor" placeholder="0.00" class="w-full border p-2 mb-2 rounded" step="0.01">
+            
+            <label class="block text-xs text-gray-600">Data Vencimento</label>
+            <input type="date" id="desp-data" class="w-full border p-2 mb-2 rounded">
+
+            <div class="flex justify-end gap-2 mt-4">
+                <button onclick="document.getElementById('modal-despesa').classList.add('hidden'); document.getElementById('modal-despesa').classList.remove('flex')" class="px-4 py-2 bg-gray-200 rounded">Cancelar</button>
+                <button onclick="app.financeiro.salvarDespesa()" class="px-4 py-2 bg-red-600 text-white rounded">Lançar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Sucesso Venda -->
+    <div id="modal-sucesso" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50 modal">
+        <div class="bg-white p-6 rounded-lg shadow-xl text-center">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-check text-green-600 text-3xl"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Pedido Faturado!</h3>
+            <p class="text-gray-600 mb-4">Estoque atualizado e Conta a Receber gerada.</p>
+            <button onclick="app.ui.fecharModalSucesso()" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">OK</button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Aplicação ERP Escolar - Lógica Frontend
+         * Utiliza localStorage para persistência de dados.
+         */
+        const app = {
+            data: {
+                produtos: [],
+                parceiros: [], // Substitui 'clientes'
+                vendas: [],
+                financeiro: [],
+                movimentacoes: []
+            },
+            carrinhoAtual: [],
+
+            // Inicialização
+            init: function() {
+                this.storage.load();
+                this.ui.renderizarTudo();
+                
+                // Setar data de hoje nos inputs date
+                const hoje = new Date().toISOString().split('T')[0];
+                document.getElementById('venda-data').value = hoje;
+                document.getElementById('desp-data').value = hoje;
+            },
+
+            // Resetar dados para demonstração
+            resetData: function() {
+                if(confirm("Deseja apagar todos os dados e restaurar o padrão?")) {
+                    localStorage.removeItem('erp_data');
+                    location.reload();
+                }
+            },
+
+            // Navegação
+            navigate: function(viewId) {
+                document.querySelectorAll('section').forEach(el => el.classList.add('hidden-section'));
+                document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+                
+                const targetSection = document.getElementById('view-' + viewId);
+                if (targetSection) targetSection.classList.remove('hidden-section');
+                
+                const targetNav = document.getElementById('nav-' + viewId);
+                if (targetNav) targetNav.classList.add('active');
+
+                const titulos = {
+                    'dashboard': 'Visão Geral',
+                    'vendas': 'Gestão de Vendas',
+                    'produtos': 'Cadastro de Produtos',
+                    'parceiros': 'Cadastro de Parceiros',
+                    'estoque': 'Gestão de Estoque',
+                    'financeiro': 'Movimento Financeiro',
+                    'rh': 'Recursos Humanos (Calculadora)'
+                };
+                document.getElementById('page-title').innerText = titulos[viewId] || 'EduERP';
+                
+                // Re-renderizar ao navegar para garantir dados frescos
+                if(viewId === 'dashboard') this.ui.renderDashboard();
+                if(viewId === 'financeiro') app.financeiro.render();
+                if(viewId === 'produtos') app.produtos.render();
+                if(viewId === 'parceiros') app.parceiros.render();
+                if(viewId === 'estoque') this.estoque.render();
+            },
+
+            // Módulo de Armazenamento
+            storage: {
+                load: function() {
+                    const stored = localStorage.getItem('erp_data');
+                    if (stored) {
+                        app.data = JSON.parse(stored);
+                        // Migração de Clientes (Antigo) para Parceiros (Novo)
+                        if (app.data.clientes && !app.data.parceiros) {
+                            app.data.parceiros = app.data.clientes.map(c => ({
+                                id: c.id,
+                                nome: c.nome,
+                                doc: '000.000.000-00',
+                                tipo: 'Cliente',
+                                telefone: '-'
+                            }));
+                            delete app.data.clientes;
+                        }
+                        
+                        // Garante inicializações
+                        if (!app.data.movimentacoes) app.data.movimentacoes = [];
+                        if (!app.data.parceiros) app.data.parceiros = [];
+                        
+                        // Garante campos de produto
+                        app.data.produtos.forEach(p => { 
+                            if(!p.localizacao) p.localizacao = 'Geral'; 
+                            if(!p.precoCusto) p.precoCusto = 0;
+                        });
+
+                    } else {
+                        // Seed Data (Dados iniciais)
+                        app.data = {
+                            produtos: [
+                                { id: 1, sku: 'CAN01', nome: 'Caneta Azul Esferográfica', precoCusto: 1.00, preco: 2.50, estoque: 150, localizacao: 'A-01' },
+                                { id: 2, sku: 'CAD99', nome: 'Caderno Univ. 10 Matérias', precoCusto: 12.00, preco: 22.90, estoque: 20, localizacao: 'B-04' },
+                                { id: 3, sku: 'LAP02', nome: 'Lápis Preto HB', precoCusto: 0.30, preco: 1.00, estoque: 300, localizacao: 'A-02' },
+                                { id: 4, sku: 'BOR01', nome: 'Borracha Branca', precoCusto: 0.50, preco: 1.50, estoque: 50, localizacao: 'CX-10' }
+                            ],
+                            parceiros: [
+                                { id: 1, nome: 'Mercado Exemplo LTDA', doc: '12.345.678/0001-90', tipo: 'Cliente', telefone: '(11) 9999-9999' },
+                                { id: 2, nome: 'João da Silva', doc: '123.456.789-00', tipo: 'Cliente', telefone: '(14) 98888-8888' },
+                                { id: 3, nome: 'Papelaria Atacado S/A', doc: '98.765.432/0001-10', tipo: 'Fornecedor', telefone: '(11) 3333-3333' }
+                            ],
+                            vendas: [],
+                            financeiro: [
+                                { id: 101, data: '2026-04-01', descricao: 'Aluguel Sala', categoria: 'Operacional', valor: 1200.00, tipo: 'Pagar', status: 'Pendente' }
+                            ],
+                            movimentacoes: [
+                                { id: 1, data: '2026-04-01', tipo: 'Entrada', produto: 'Caneta Azul Esferográfica', qtd: 150, local: 'A-01', obs: 'Saldo Inicial' }
+                            ]
+                        };
+                        this.save();
+                    }
+                },
+                save: function() {
+                    localStorage.setItem('erp_data', JSON.stringify(app.data));
+                }
+            },
+
+            // Módulo de Produtos
+            produtos: {
+                render: function() {
+                    const tbody = document.getElementById('tbody-produtos');
+                    tbody.innerHTML = '';
+                    app.data.produtos.forEach(p => {
+                        const row = `
+                            <tr class="bg-white border-b hover:bg-gray-50">
+                                <td class="px-6 py-4 font-medium text-gray-900">${p.sku}</td>
+                                <td class="px-6 py-4">${p.nome}</td>
+                                <td class="px-6 py-4 text-xs font-semibold text-gray-500 bg-gray-100 rounded">${p.localizacao || '-'}</td>
+                                <td class="px-6 py-4 text-gray-500">R$ ${p.precoCusto ? p.precoCusto.toFixed(2) : '0.00'}</td>
+                                <td class="px-6 py-4">R$ ${p.preco.toFixed(2)}</td>
+                                <td class="px-6 py-4 ${p.estoque < 10 ? 'text-red-600 font-bold' : 'text-green-600'}">${p.estoque} un</td>
+                                <td class="px-6 py-4">
+                                    <button onclick="app.produtos.excluir(${p.id})" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    });
+                    
+                    // Atualiza select de produtos na venda e no estoque
+                    const selectVenda = document.getElementById('venda-produto-select');
+                    const selectEstoque = document.getElementById('est-produto');
+                    
+                    [selectVenda, selectEstoque].forEach(sel => {
+                        if(sel) {
+                            sel.innerHTML = '';
+                            app.data.produtos.forEach(p => {
+                                sel.innerHTML += `<option value="${p.id}">${p.nome} (Estoque: ${p.estoque})</option>`;
+                            });
+                        }
+                    });
+                },
+                abrirModal: function() {
+                    const modal = document.getElementById('modal-produto');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    // Limpar campos
+                    document.getElementById('prod-nome').value = '';
+                    document.getElementById('prod-sku').value = '';
+                    document.getElementById('prod-local').value = '';
+                    document.getElementById('prod-custo').value = '';
+                    document.getElementById('prod-preco').value = '';
+                    document.getElementById('prod-estoque').value = '';
+                },
+                salvar: function() {
+                    const nome = document.getElementById('prod-nome').value;
+                    const sku = document.getElementById('prod-sku').value;
+                    const local = document.getElementById('prod-local').value;
+                    const custo = parseFloat(document.getElementById('prod-custo').value);
+                    const preco = parseFloat(document.getElementById('prod-preco').value);
+                    const estoque = parseInt(document.getElementById('prod-estoque').value);
+
+                    if (!nome || !sku || isNaN(preco) || isNaN(estoque)) {
+                        alert("Preencha todos os campos corretamente.");
+                        return;
+                    }
+
+                    const novoProd = {
+                        id: Date.now(),
+                        sku, nome, 
+                        precoCusto: isNaN(custo) ? 0 : custo,
+                        preco, 
+                        estoque,
+                        localizacao: local
+                    };
+
+                    app.data.produtos.push(novoProd);
+                    
+                    // Registrar movimentação de saldo inicial
+                    if(estoque > 0) {
+                        app.data.movimentacoes.push({
+                            id: Date.now(),
+                            data: new Date().toISOString().split('T')[0],
+                            tipo: 'Entrada',
+                            produto: nome,
+                            qtd: estoque,
+                            local: local,
+                            obs: 'Cadastro Inicial'
+                        });
+                    }
+
+                    app.storage.save();
+                    app.produtos.render();
+                    
+                    // Fechar modal
+                    document.getElementById('modal-produto').classList.add('hidden');
+                    document.getElementById('modal-produto').classList.remove('flex');
+                    alert("Produto cadastrado com sucesso!");
+                },
+                excluir: function(id) {
+                    if(confirm("Tem certeza que deseja excluir este produto?")) {
+                        app.data.produtos = app.data.produtos.filter(p => p.id !== id);
+                        app.storage.save();
+                        app.produtos.render();
+                    }
+                },
+                filtrar: function() {
+                    const termo = document.getElementById('busca-produto').value.toLowerCase();
+                    const linhas = document.querySelectorAll('#tbody-produtos tr');
+                    linhas.forEach(linha => {
+                        const texto = linha.innerText.toLowerCase();
+                        linha.style.display = texto.includes(termo) ? '' : 'none';
+                    });
+                }
+            },
+
+            // Módulo de Parceiros (NOVO)
+            parceiros: {
+                render: function() {
+                    const tbody = document.getElementById('tbody-parceiros');
+                    tbody.innerHTML = '';
+                    
+                    app.data.parceiros.forEach(p => {
+                        // Badge de tipo
+                        let cor = 'bg-gray-100 text-gray-800';
+                        if(p.tipo === 'Cliente') cor = 'bg-blue-100 text-blue-800';
+                        if(p.tipo === 'Fornecedor') cor = 'bg-orange-100 text-orange-800';
+                        if(p.tipo === 'Ambos') cor = 'bg-purple-100 text-purple-800';
+
+                        const row = `
+                            <tr class="bg-white border-b hover:bg-gray-50">
+                                <td class="px-6 py-4 font-medium text-gray-900">${p.nome}</td>
+                                <td class="px-6 py-4">${p.doc}</td>
+                                <td class="px-6 py-4"><span class="${cor} text-xs font-semibold px-2.5 py-0.5 rounded">${p.tipo}</span></td>
+                                <td class="px-6 py-4 text-gray-500">${p.telefone}</td>
+                                <td class="px-6 py-4">
+                                    <button onclick="app.parceiros.excluir(${p.id})" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    });
+                },
+                abrirModal: function() {
+                    const modal = document.getElementById('modal-parceiro');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    
+                    document.getElementById('parc-nome').value = '';
+                    document.getElementById('parc-doc').value = '';
+                    document.getElementById('parc-tipo').value = 'Cliente';
+                    document.getElementById('parc-tel').value = '';
+                },
+                salvar: function() {
+                    const nome = document.getElementById('parc-nome').value;
+                    const doc = document.getElementById('parc-doc').value;
+                    const tipo = document.getElementById('parc-tipo').value;
+                    const tel = document.getElementById('parc-tel').value;
+
+                    if (!nome) return alert("Nome é obrigatório");
+
+                    app.data.parceiros.push({
+                        id: Date.now(),
+                        nome, doc, tipo, telefone: tel
+                    });
+
+                    app.storage.save();
+                    app.parceiros.render();
+                    app.vendas.renderClientes(); // Atualiza dropdown da venda
+
+                    document.getElementById('modal-parceiro').classList.add('hidden');
+                    document.getElementById('modal-parceiro').classList.remove('flex');
+                    alert("Parceiro cadastrado com sucesso!");
+                },
+                excluir: function(id) {
+                    if(confirm("Deseja excluir este parceiro?")) {
+                        app.data.parceiros = app.data.parceiros.filter(p => p.id !== id);
+                        app.storage.save();
+                        app.parceiros.render();
+                        app.vendas.renderClientes();
+                    }
+                }
+            },
+
+            // Módulo de Estoque
+            estoque: {
+                render: function() {
+                    const tbody = document.getElementById('tbody-movimentacoes');
+                    tbody.innerHTML = '';
+                    
+                    // Ordenar por data (mais recente primeiro)
+                    const historico = [...app.data.movimentacoes].sort((a,b) => b.id - a.id);
+
+                    historico.forEach(mov => {
+                        const corBadge = mov.tipo === 'Entrada' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                        const row = `
+                            <tr class="bg-white border-b">
+                                <td class="px-6 py-4">${mov.data}</td>
+                                <td class="px-6 py-4"><span class="${corBadge} text-xs font-semibold px-2.5 py-0.5 rounded">${mov.tipo}</span></td>
+                                <td class="px-6 py-4">${mov.produto}</td>
+                                <td class="px-6 py-4 font-bold">${mov.qtd}</td>
+                                <td class="px-6 py-4 text-xs text-gray-500">${mov.local || '-'}</td>
+                                <td class="px-6 py-4">${mov.obs}</td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    });
+
+                    // Totais do painel
+                    document.getElementById('est-total-itens').innerText = app.data.produtos.length;
+                    
+                    const valorTotalEstoque = app.data.produtos.reduce((acc, p) => acc + (p.preco * p.estoque), 0);
+                    document.getElementById('est-valor-total').innerText = "R$ " + valorTotalEstoque.toFixed(2);
+                },
+                abrirModal: function(tipo) {
+                    document.getElementById('titulo-modal-estoque').innerText = `Registrar ${tipo} de Estoque`;
+                    document.getElementById('est-tipo').value = tipo;
+                    document.getElementById('est-qtd').value = '';
+                    document.getElementById('est-obs').value = '';
+                    
+                    const modal = document.getElementById('modal-estoque');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    
+                    // Renderiza lista atualizada
+                    app.produtos.render(); 
+                },
+                salvar: function() {
+                    const tipo = document.getElementById('est-tipo').value;
+                    const prodId = parseInt(document.getElementById('est-produto').value);
+                    const qtd = parseInt(document.getElementById('est-qtd').value);
+                    const obs = document.getElementById('est-obs').value;
+
+                    if (!prodId || qtd <= 0) return alert("Informe um produto e quantidade válida.");
+
+                    const produto = app.data.produtos.find(p => p.id === prodId);
+                    
+                    if (tipo === 'Saida') {
+                        if (produto.estoque < qtd) return alert(`Estoque insuficiente! Disponível: ${produto.estoque}`);
+                        produto.estoque -= qtd;
+                    } else {
+                        // Entrada
+                        produto.estoque += qtd;
+                    }
+
+                    // Registrar Log
+                    app.data.movimentacoes.push({
+                        id: Date.now(),
+                        data: new Date().toISOString().split('T')[0],
+                        tipo: tipo,
+                        produto: produto.nome,
+                        qtd: qtd,
+                        local: produto.localizacao,
+                        obs: obs || 'Ajuste Manual'
+                    });
+
+                    app.storage.save();
+                    
+                    // Fechar e Atualizar
+                    document.getElementById('modal-estoque').classList.add('hidden');
+                    document.getElementById('modal-estoque').classList.remove('flex');
+                    this.render();
+                    alert("Movimentação registrada com sucesso!");
+                }
+            },
+
+            // Módulo de Vendas
+            vendas: {
+                renderClientes: function() {
+                    const select = document.getElementById('venda-cliente');
+                    select.innerHTML = '';
+                    // Filtra apenas quem é Cliente ou Ambos
+                    const clientes = app.data.parceiros.filter(p => p.tipo === 'Cliente' || p.tipo === 'Ambos');
+                    
+                    clientes.forEach(c => {
+                        select.innerHTML += `<option value="${c.nome}">${c.nome}</option>`;
+                    });
+                },
+                adicionarItem: function() {
+                    const prodId = parseInt(document.getElementById('venda-produto-select').value);
+                    const qtd = parseInt(document.getElementById('venda-qtd').value);
+                    
+                    if (qtd <= 0) return alert("Quantidade inválida");
+
+                    const produto = app.data.produtos.find(p => p.id === prodId);
+                    
+                    // Validar estoque
+                    if (produto.estoque < qtd) {
+                        return alert(`Estoque insuficiente! Disponível: ${produto.estoque}`);
+                    }
+
+                    // Adicionar ao carrinho temporário
+                    app.carrinhoAtual.push({
+                        produtoId: produto.id,
+                        nome: produto.nome,
+                        sku: produto.sku,
+                        qtd: qtd,
+                        local: produto.localizacao, // Guarda local para o log
+                        unitario: produto.preco,
+                        total: produto.preco * qtd
+                    });
+
+                    this.renderCarrinho();
+                },
+                renderCarrinho: function() {
+                    const tbody = document.getElementById('lista-itens-carrinho');
+                    const totalEl = document.getElementById('total-pedido-display');
+                    
+                    if (app.carrinhoAtual.length === 0) {
+                        tbody.innerHTML = `<tr id="carrinho-vazio"><td colspan="5" class="p-4 text-center text-gray-500 italic">Nenhum item adicionado.</td></tr>`;
+                        totalEl.innerText = "R$ 0,00";
+                        return;
+                    }
+
+                    tbody.innerHTML = '';
+                    let totalGeral = 0;
+
+                    app.carrinhoAtual.forEach((item, index) => {
+                        totalGeral += item.total;
+                        tbody.innerHTML += `
+                            <tr class="border-b">
+                                <td class="p-2">${item.nome}</td>
+                                <td class="p-2">${item.qtd}</td>
+                                <td class="p-2">R$ ${item.unitario.toFixed(2)}</td>
+                                <td class="p-2 font-bold">R$ ${item.total.toFixed(2)}</td>
+                                <td class="p-2 text-red-500 cursor-pointer" onclick="app.vendas.removerItem(${index})"><i class="fa-solid fa-trash"></i></td>
+                            </tr>
+                        `;
+                    });
+                    
+                    totalEl.innerText = "R$ " + totalGeral.toFixed(2);
+                },
+                removerItem: function(index) {
+                    app.carrinhoAtual.splice(index, 1);
+                    this.renderCarrinho();
+                },
+                limparCarrinho: function() {
+                    app.carrinhoAtual = [];
+                    this.renderCarrinho();
+                },
+                finalizarVenda: function() {
+                    if (app.carrinhoAtual.length === 0) return alert("Adicione itens ao pedido antes de finalizar.");
+
+                    const cliente = document.getElementById('venda-cliente').value;
+                    const data = document.getElementById('venda-data').value;
+                    let valorTotal = 0;
+
+                    // 1. Atualizar Estoque e Gerar Log de Saída
+                    app.carrinhoAtual.forEach(item => {
+                        const prod = app.data.produtos.find(p => p.id === item.produtoId);
+                        if(prod) {
+                            prod.estoque -= item.qtd;
+                            
+                            // Log automático no estoque
+                            app.data.movimentacoes.push({
+                                id: Date.now() + Math.random(),
+                                data: data,
+                                tipo: 'Saida',
+                                produto: prod.nome,
+                                qtd: item.qtd,
+                                local: prod.localizacao,
+                                obs: `Venda - ${cliente}`
+                            });
+                        }
+                        valorTotal += item.total;
+                    });
+
+                    // 2. Criar Registro de Venda
+                    const novaVenda = {
+                        id: Date.now(),
+                        data,
+                        cliente,
+                        itens: [...app.carrinhoAtual],
+                        total: valorTotal
+                    };
+                    app.data.vendas.push(novaVenda);
+
+                    // 3. Gerar Financeiro (Contas a Receber)
+                    app.data.financeiro.push({
+                        id: Date.now() + 1,
+                        data,
+                        descricao: `Venda #${novaVenda.id.toString().slice(-4)}`,
+                        categoria: 'Vendas',
+                        cliente: cliente,
+                        valor: valorTotal,
+                        tipo: 'Receber',
+                        status: 'Pendente'
+                    });
+
+                    // Salvar e Limpar
+                    app.storage.save();
+                    app.vendas.limparCarrinho();
+                    
+                    // Feedback UI
+                    const modal = document.getElementById('modal-sucesso');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+            },
+
+            // Módulo RH (Nova Funcionalidade - ATUALIZADO)
+            rh: {
+                calcular: function() {
+                    const salario = parseFloat(document.getElementById('rh-salario').value) || 0;
+                    const extras = parseFloat(document.getElementById('rh-extras').value) || 0;
+                    
+                    // Novos campos de desconto
+                    const inss = parseFloat(document.getElementById('rh-desc-inss').value) || 0;
+                    const irrf = parseFloat(document.getElementById('rh-desc-irrf').value) || 0;
+                    const beneficios = parseFloat(document.getElementById('rh-desc-beneficios').value) || 0;
+                    const outros = parseFloat(document.getElementById('rh-desc-outros').value) || 0;
+                    
+                    const descontos = inss + irrf + beneficios + outros;
+
+                    const proventos = salario + extras;
+                    const liquido = proventos - descontos;
+
+                    document.getElementById('rh-total-proventos').innerText = "R$ " + proventos.toFixed(2);
+                    document.getElementById('rh-total-descontos').innerText = "- R$ " + descontos.toFixed(2);
+                    document.getElementById('rh-total-liquido').innerText = "R$ " + liquido.toFixed(2);
+
+                    return { liquido, valido: liquido > 0 };
+                },
+                lancarFinanceiro: function() {
+                    const { liquido, valido } = this.calcular();
+                    const desc = document.getElementById('rh-desc').value;
+
+                    if (!valido || !desc) {
+                        return alert("Preencha a descrição e certifique-se que o valor líquido é maior que zero.");
+                    }
+
+                    // Cria a despesa
+                    app.data.financeiro.push({
+                        id: Date.now(),
+                        data: new Date().toISOString().split('T')[0],
+                        descricao: desc,
+                        categoria: 'RH (Folha)',
+                        cliente: '', 
+                        valor: liquido,
+                        tipo: 'Pagar',
+                        status: 'Pendente'
+                    });
+
+                    app.storage.save();
+                    alert("Folha lançada no Financeiro com sucesso!");
+                    
+                    // Limpar formulário
+                    document.getElementById('rh-desc').value = '';
+                    document.getElementById('rh-salario').value = '';
+                    document.getElementById('rh-extras').value = '';
+                    document.getElementById('rh-desc-inss').value = '';
+                    document.getElementById('rh-desc-irrf').value = '';
+                    document.getElementById('rh-desc-beneficios').value = '';
+                    document.getElementById('rh-desc-outros').value = '';
+                    this.calcular(); // Resetar totais visuais
+                }
+            },
+
+            // Módulo Financeiro
+            financeiro: {
+                render: function() {
+                    const tbodyReceber = document.getElementById('tbody-financeiro-receber');
+                    const tbodyPagar = document.getElementById('tbody-financeiro-pagar');
+                    
+                    tbodyReceber.innerHTML = '';
+                    tbodyPagar.innerHTML = '';
+
+                    app.data.financeiro.forEach(lanc => {
+                        const statusClass = lanc.status === 'Pago' || lanc.status === 'Recebido' 
+                            ? 'bg-green-100 text-green-800' 
+                            : 'bg-yellow-100 text-yellow-800';
+                        
+                        const btnAction = lanc.status === 'Pendente' 
+                            ? `<button onclick="app.financeiro.baixar(${lanc.id})" class="text-blue-600 hover:underline text-xs">Baixar</button>` 
+                            : '<span class="text-gray-400 text-xs">-</span>';
+
+                        const row = `
+                            <tr class="bg-white border-b">
+                                <td class="px-6 py-4">${lanc.data}</td>
+                                <td class="px-6 py-4">${lanc.cliente || '-'}</td>
+                                <td class="px-6 py-4">${lanc.descricao} <span class="text-xs text-gray-400 block">${lanc.categoria}</span></td>
+                                <td class="px-6 py-4 font-bold ${lanc.tipo === 'Receber' ? 'text-blue-600' : 'text-red-600'}">R$ ${lanc.valor.toFixed(2)}</td>
+                                <td class="px-6 py-4"><span class="${statusClass} text-xs font-semibold px-2.5 py-0.5 rounded">${lanc.status}</span></td>
+                                <td class="px-6 py-4">${btnAction}</td>
+                            </tr>
+                        `;
+
+                        if (lanc.tipo === 'Receber') {
+                            tbodyReceber.innerHTML += row;
+                        } else {
+                            tbodyPagar.innerHTML += row;
+                        }
+                    });
+                },
+                baixar: function(id) {
+                    const lanc = app.data.financeiro.find(l => l.id === id);
+                    if (lanc) {
+                        lanc.status = lanc.tipo === 'Receber' ? 'Recebido' : 'Pago';
+                        app.storage.save();
+                        app.financeiro.render();
+                        app.ui.renderDashboard(); // Atualiza painel
+                    }
+                },
+                abrirModalDespesa: function() {
+                    const modal = document.getElementById('modal-despesa');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                },
+                salvarDespesa: function() {
+                    const desc = document.getElementById('desp-desc').value;
+                    const cat = document.getElementById('desp-cat').value;
+                    const valor = parseFloat(document.getElementById('desp-valor').value);
+                    const data = document.getElementById('desp-data').value;
+
+                    if(!desc || isNaN(valor) || !data) return alert("Preencha os campos.");
+
+                    app.data.financeiro.push({
+                        id: Date.now(),
+                        data,
+                        descricao: desc,
+                        categoria: cat,
+                        cliente: '', // Não se aplica a despesa interna geralmente
+                        valor: valor,
+                        tipo: 'Pagar',
+                        status: 'Pendente'
+                    });
+
+                    app.storage.save();
+                    app.financeiro.render();
+                    app.ui.renderDashboard();
+                    
+                    document.getElementById('modal-despesa').classList.add('hidden');
+                    document.getElementById('modal-despesa').classList.remove('flex');
+                }
+            },
+
+            // UI Geral
+            ui: {
+                renderizarTudo: function() {
+                    app.produtos.render();
+                    app.vendas.renderClientes();
+                    app.financeiro.render();
+                    this.renderDashboard();
+                },
+                renderDashboard: function() {
+                    // Cálculos
+                    let totalReceita = 0;
+                    let totalDespesa = 0;
+                    
+                    app.data.financeiro.forEach(f => {
+                        if(f.tipo === 'Receber') totalReceita += f.valor; // Considera tudo faturado como receita no dashboard simples
+                        if(f.tipo === 'Pagar' && f.status === 'Pendente') totalDespesa += f.valor; // Apenas pendentes
+                    });
+
+                    // Alerta de estoque baixo (< 10)
+                    const itensBaixoEstoque = app.data.produtos.filter(p => p.estoque < 10).length;
+
+                    // Atualizar DOM
+                    document.getElementById('dash-receita').innerText = "R$ " + totalReceita.toFixed(2);
+                    document.getElementById('dash-despesa').innerText = "R$ " + totalDespesa.toFixed(2);
+                    document.getElementById('dash-pedidos').innerText = app.data.vendas.length;
+                    
+                    const alertaEl = document.getElementById('dash-alerta');
+                    alertaEl.innerText = itensBaixoEstoque + " Itens";
+                    alertaEl.parentElement.classList.toggle('border-yellow-500', itensBaixoEstoque > 0);
+                    alertaEl.parentElement.classList.toggle('border-green-500', itensBaixoEstoque === 0);
+                },
+                fecharModalSucesso: function() {
+                    document.getElementById('modal-sucesso').classList.add('hidden');
+                    document.getElementById('modal-sucesso').classList.remove('flex');
+                    app.navigate('dashboard');
+                }
+            }
+        };
+    </script>
+</body>
+</html>
