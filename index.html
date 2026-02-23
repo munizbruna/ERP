@@ -31,25 +31,25 @@
         
         <nav class="flex-1 py-4">
             <div onclick="app.navigate('dashboard')" id="nav-dashboard" class="sidebar-item active px-6 py-3 flex items-center">
-                <i class="fa-solid fa-chart-line w-6"></i> <span>Dashboard</span>
+                <i class="fa-solid fa-chart-line w-6"></i> <span class="ml-2">Dashboard</span>
             </div>
             <div onclick="app.navigate('vendas')" id="nav-vendas" class="sidebar-item px-6 py-3 flex items-center">
-                <i class="fa-solid fa-cart-shopping w-6"></i> <span>Vendas (Pedidos)</span>
+                <i class="fa-solid fa-cart-shopping w-6"></i> <span class="ml-2">Vendas (Pedidos)</span>
             </div>
             <div onclick="app.navigate('estoque')" id="nav-estoque" class="sidebar-item px-6 py-3 flex items-center">
-                <i class="fa-solid fa-dolly w-6"></i> <span>Estoque & Logística</span>
+                <i class="fa-solid fa-dolly w-6"></i> <span class="ml-2">Estoque & Logística</span>
             </div>
             <div onclick="app.navigate('produtos')" id="nav-produtos" class="sidebar-item px-6 py-3 flex items-center">
-                <i class="fa-solid fa-box-open w-6"></i> <span>Produtos</span>
+                <i class="fa-solid fa-box-open w-6"></i> <span class="ml-2">Produtos</span>
             </div>
             <div onclick="app.navigate('parceiros')" id="nav-parceiros" class="sidebar-item px-6 py-3 flex items-center">
-                <i class="fa-solid fa-address-book w-6"></i> <span>Clientes/Fornecedores</span>
+                <i class="fa-solid fa-address-book w-6"></i> <span class="ml-2">Parceiros</span>
             </div>
             <div onclick="app.navigate('financeiro')" id="nav-financeiro" class="sidebar-item px-6 py-3 flex items-center">
-                <i class="fa-solid fa-file-invoice-dollar w-6"></i> <span>Financeiro</span>
+                <i class="fa-solid fa-file-invoice-dollar w-6"></i> <span class="ml-2">Financeiro</span>
             </div>
             <div onclick="app.navigate('rh')" id="nav-rh" class="sidebar-item px-6 py-3 flex items-center">
-                <i class="fa-solid fa-users w-6"></i> <span>RH (Folha)</span>
+                <i class="fa-solid fa-users w-6"></i> <span class="ml-2">RH (Folha)</span>
             </div>
         </nav>
 
@@ -76,13 +76,29 @@
 
             <!-- TELA 1: DASHBOARD -->
             <section id="view-dashboard" class="">
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                <div class="bg-white p-4 rounded-lg shadow mb-6 flex items-center gap-4">
+                    <label class="font-semibold text-gray-700">Filtro por Departamento/Categoria:</label>
+                    <select id="dash-filtro-dept" onchange="app.ui.renderDashboard()" class="border border-gray-300 rounded-md p-2 w-64">
+                        <option value="Todos">Todos</option>
+                        <option value="Vendas">Vendas</option>
+                        <option value="RH (Folha)">RH (Folha)</option>
+                        <option value="Fiscal">Fiscal</option>
+                        <option value="Operacional">Operacional</option>
+                        <option value="Fornecedor">Fornecedor</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-6">
+                    <div class="card bg-white p-4 rounded-lg shadow border-l-4 border-purple-500">
+                        <p class="text-gray-500 text-sm">Saldo Total (Caixa)</p>
+                        <h3 class="text-2xl font-bold text-gray-800" id="dash-saldo">R$ 0,00</h3>
+                    </div>
                     <div class="card bg-white p-4 rounded-lg shadow border-l-4 border-green-500">
-                        <p class="text-gray-500 text-sm">Faturamento (Receita)</p>
+                        <p class="text-gray-500 text-sm">Entradas (Receitas)</p>
                         <h3 class="text-2xl font-bold text-gray-800" id="dash-receita">R$ 0,00</h3>
                     </div>
                     <div class="card bg-white p-4 rounded-lg shadow border-l-4 border-red-500">
-                        <p class="text-gray-500 text-sm">Contas a Pagar</p>
+                        <p class="text-gray-500 text-sm">Saídas (Despesas)</p>
                         <h3 class="text-2xl font-bold text-gray-800" id="dash-despesa">R$ 0,00</h3>
                     </div>
                     <div class="card bg-white p-4 rounded-lg shadow border-l-4 border-blue-500">
@@ -98,7 +114,6 @@
                 <div class="bg-white rounded-lg shadow p-6">
                     <h3 class="text-lg font-bold mb-4 text-gray-700">Fluxo de Caixa (Previsão)</h3>
                     <div class="h-48 bg-gray-50 flex items-end justify-around pb-2 border-b">
-                         <!-- Gráfico estático apenas visual para protótipo, mas os valores acima são dinâmicos -->
                         <div class="w-16 bg-blue-200 h-24 rounded-t mx-1 relative group"><span class="absolute -top-6 left-2 text-xs">Sem 1</span></div>
                         <div class="w-16 bg-blue-300 h-32 rounded-t mx-1 relative group"><span class="absolute -top-6 left-2 text-xs">Sem 2</span></div>
                         <div class="w-16 bg-blue-500 h-40 rounded-t mx-1 relative group"><span class="absolute -top-6 left-2 text-xs">Sem 3</span></div>
@@ -113,25 +128,41 @@
                 <div class="bg-white rounded-lg shadow p-6 mb-6">
                     <div class="flex justify-between items-center mb-6">
                         <h3 class="text-lg font-bold text-gray-700">Novo Pedido de Venda</h3>
-                        <span class="bg-yellow-100 text-yellow-800 text-xs font-semibold px-2.5 py-0.5 rounded">Status: Em Aberto</span>
+                        <div class="flex items-center gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700">Nº Pedido/Doc</label>
+                                <input type="text" id="venda-num-pedido" placeholder="Ex: PED-1020" class="border border-gray-300 rounded p-1 text-sm w-32">
+                            </div>
+                            <span class="bg-yellow-100 text-yellow-800 text-xs font-semibold px-2.5 py-1 rounded">Status: Em Aberto</span>
+                        </div>
                     </div>
 
                     <!-- Formulário de Cabeçalho -->
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700">Cliente</label>
-                            <select id="venda-cliente" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4 items-end">
+                        <div class="col-span-2">
+                            <label class="block text-sm font-medium text-gray-700">Busca Rápida de Cliente (Nome/CPF/CNPJ)</label>
+                            <input type="text" id="venda-busca-cliente" onkeyup="app.vendas.filtrarClientes()" placeholder="Digite para filtrar o select abaixo..." class="mt-1 block w-full border border-gray-300 rounded-md p-2 text-sm mb-1">
+                            <select id="venda-cliente" class="block w-full border border-gray-300 rounded-md shadow-sm p-2 text-sm">
                                 <!-- Populado via JS -->
                             </select>
-                            <p class="text-xs text-gray-400 mt-1">Busca apenas parceiros do tipo "Cliente".</p>
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700">Data Emissão</label>
-                            <input type="date" id="venda-data" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                            <input type="date" id="venda-data" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 text-sm">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700">Vendedor</label>
-                            <input type="text" value="Aluno Logado" disabled class="mt-1 block w-full bg-gray-100 border border-gray-300 rounded-md shadow-sm p-2">
+                            <label class="block text-sm font-medium text-gray-700">Condição de Pagamento</label>
+                            <select id="venda-cond-pagto" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 text-sm">
+                                <option value="À vista">À vista</option>
+                                <option value="Pix">Pix</option>
+                                <option value="Débito">Débito</option>
+                                <option value="Cartão Crédito 1x">Cartão Crédito 1x</option>
+                                <option value="Cartão Crédito 2x">Cartão Crédito 2x</option>
+                                <option value="Cartão Crédito 3x">Cartão Crédito 3x</option>
+                                <option value="Boleto 15d">Boleto 15d</option>
+                                <option value="Boleto 30d">Boleto 30d</option>
+                                <option value="Boleto 45d">Boleto 45d</option>
+                            </select>
                         </div>
                     </div>
 
@@ -168,7 +199,6 @@
                                 </tr>
                             </thead>
                             <tbody id="lista-itens-carrinho">
-                                <!-- Itens adicionados via JS -->
                                 <tr id="carrinho-vazio">
                                     <td colspan="5" class="p-4 text-center text-gray-500 italic">Nenhum item adicionado ao pedido.</td>
                                 </tr>
@@ -192,7 +222,6 @@
              <!-- TELA 3: ESTOQUE -->
              <section id="view-estoque" class="hidden-section">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                    <!-- Painel de Ações -->
                     <div class="bg-white p-6 rounded-lg shadow">
                         <h3 class="text-lg font-bold text-gray-700 mb-4 border-b pb-2">Movimentação Manual</h3>
                         <div class="flex gap-2 mb-4">
@@ -206,7 +235,6 @@
                         <p class="text-xs text-gray-500">Utilize "Entrada" para compras e "Saída" para ajustes, perdas ou uso interno. Vendas registram saída automaticamente.</p>
                     </div>
 
-                    <!-- Resumo Rápido -->
                     <div class="bg-white p-6 rounded-lg shadow">
                         <h3 class="text-lg font-bold text-gray-700 mb-4 border-b pb-2">Status do Depósito</h3>
                         <div class="flex justify-between items-center mb-2">
@@ -220,54 +248,81 @@
                     </div>
                 </div>
 
-                <!-- Histórico de Movimentações (Kardex) -->
                 <div class="bg-white rounded-lg shadow p-6">
                     <h3 class="text-lg font-bold text-gray-700 mb-4">Histórico de Movimentações</h3>
-                    <table class="w-full text-sm text-left text-gray-500">
-                        <thead class="text-xs text-gray-700 uppercase bg-gray-100">
-                            <tr>
-                                <th class="px-6 py-3">Data</th>
-                                <th class="px-6 py-3">Tipo</th>
-                                <th class="px-6 py-3">Produto</th>
-                                <th class="px-6 py-3">Qtd</th>
-                                <th class="px-6 py-3">Localização</th>
-                                <th class="px-6 py-3">Motivo/Obs</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbody-movimentacoes">
-                            <!-- JS -->
-                        </tbody>
-                    </table>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+                                <tr>
+                                    <th class="px-4 py-3">Data</th>
+                                    <th class="px-4 py-3">Tipo</th>
+                                    <th class="px-4 py-3">Nº Doc/Pedido</th>
+                                    <th class="px-4 py-3">Parceiro</th>
+                                    <th class="px-4 py-3">Produto</th>
+                                    <th class="px-4 py-3">Qtd</th>
+                                    <th class="px-4 py-3">Obs</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-movimentacoes">
+                                <!-- JS -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 
             <!-- TELA 4: PRODUTOS -->
             <section id="view-produtos" class="hidden-section">
                 <div class="bg-white rounded-lg shadow p-6">
-                    <div class="flex justify-between mb-4">
-                        <div class="flex space-x-2">
-                            <input type="text" id="busca-produto" onkeyup="app.produtos.filtrar()" placeholder="Pesquisar..." class="border p-2 rounded w-64">
+                    <div class="flex flex-col gap-4 mb-4 border-b pb-4">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-gray-700">Gestão de Produtos</h3>
+                            <button onclick="app.produtos.abrirModal()" class="bg-green-600 text-white px-4 py-2 rounded flex items-center hover:bg-green-700">
+                                <i class="fa-solid fa-plus mr-2"></i> Incluir Cadastro
+                            </button>
                         </div>
-                        <button onclick="app.produtos.abrirModal()" class="bg-green-600 text-white px-4 py-2 rounded flex items-center hover:bg-green-700">
-                            <i class="fa-solid fa-plus mr-2"></i> Incluir Cadastro
-                        </button>
+                        <!-- Filtros Avançados -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-gray-50 p-3 rounded">
+                            <div>
+                                <label class="text-xs font-semibold text-gray-600">Produto (Nome/SKU)</label>
+                                <input type="text" id="busca-prod-nome" onkeyup="app.produtos.filtrar()" placeholder="Pesquisar..." class="border p-2 rounded w-full text-sm">
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-gray-600">Fornecedor</label>
+                                <select id="busca-prod-forn" onchange="app.produtos.filtrar()" class="border p-2 rounded w-full text-sm">
+                                    <option value="">Todos</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-gray-600">Estoque Mínimo (>)</label>
+                                <input type="number" id="busca-prod-est-min" onkeyup="app.produtos.filtrar()" onchange="app.produtos.filtrar()" placeholder="Ex: 0" class="border p-2 rounded w-full text-sm">
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-gray-600">Estoque Máximo (<)</label>
+                                <input type="number" id="busca-prod-est-max" onkeyup="app.produtos.filtrar()" onchange="app.produtos.filtrar()" placeholder="Ex: 100" class="border p-2 rounded w-full text-sm">
+                            </div>
+                        </div>
                     </div>
-                    <table class="w-full text-sm text-left text-gray-500">
-                        <thead class="text-xs text-gray-700 uppercase bg-gray-100">
-                            <tr>
-                                <th class="px-6 py-3">SKU</th>
-                                <th class="px-6 py-3">Descrição</th>
-                                <th class="px-6 py-3">Localização</th>
-                                <th class="px-6 py-3">Preço Custo</th>
-                                <th class="px-6 py-3">Preço Venda</th>
-                                <th class="px-6 py-3">Estoque</th>
-                                <th class="px-6 py-3">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbody-produtos">
-                            <!-- Renderizado via JS -->
-                        </tbody>
-                    </table>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+                                <tr>
+                                    <th class="px-6 py-3">SKU</th>
+                                    <th class="px-6 py-3">Descrição</th>
+                                    <th class="px-6 py-3">Unidade</th>
+                                    <th class="px-6 py-3">Fornecedor</th>
+                                    <th class="px-6 py-3">Preço Custo</th>
+                                    <th class="px-6 py-3">Preço Venda</th>
+                                    <th class="px-6 py-3">Estoque</th>
+                                    <th class="px-6 py-3">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-produtos">
+                                <!-- Renderizado via JS -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 
@@ -280,40 +335,55 @@
                             <i class="fa-solid fa-plus mr-2"></i> Novo Parceiro
                         </button>
                     </div>
-                    <table class="w-full text-sm text-left text-gray-500">
-                        <thead class="text-xs text-gray-700 uppercase bg-gray-100">
-                            <tr>
-                                <th class="px-6 py-3">Nome / Razão Social</th>
-                                <th class="px-6 py-3">CPF / CNPJ</th>
-                                <th class="px-6 py-3">Tipo</th>
-                                <th class="px-6 py-3">Telefone</th>
-                                <th class="px-6 py-3">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbody-parceiros">
-                            <!-- JS -->
-                        </tbody>
-                    </table>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+                                <tr>
+                                    <th class="px-6 py-3">Nome / Razão Social</th>
+                                    <th class="px-6 py-3">CPF / CNPJ</th>
+                                    <th class="px-6 py-3">Tipo</th>
+                                    <th class="px-6 py-3">Cidade/UF</th>
+                                    <th class="px-6 py-3">Cond. Pagto Padrão</th>
+                                    <th class="px-6 py-3">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-parceiros">
+                                <!-- JS -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 
             <!-- TELA 5: FINANCEIRO -->
             <section id="view-financeiro" class="hidden-section">
-                <div class="bg-white rounded-lg shadow p-6">
-                    
+                <div class="bg-white rounded-lg shadow p-6 mb-4">
+                    <div class="flex flex-col md:flex-row gap-4 items-end mb-4 border-b pb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Filtrar Lançamentos de:</label>
+                            <input type="date" id="fin-filtro-inicio" onchange="app.financeiro.render()" class="mt-1 border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Até:</label>
+                            <input type="date" id="fin-filtro-fim" onchange="app.financeiro.render()" class="mt-1 border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <button onclick="document.getElementById('fin-filtro-inicio').value=''; document.getElementById('fin-filtro-fim').value=''; app.financeiro.render()" class="bg-gray-200 px-3 py-2 rounded text-sm hover:bg-gray-300">Limpar Filtro</button>
+                    </div>
+
                     <!-- Contas a Receber -->
                     <div class="mb-8">
-                        <h3 class="text-lg font-bold mb-4 text-gray-700 border-b pb-2">Contas a Receber (Vendas)</h3>
+                        <h3 class="text-lg font-bold mb-4 text-gray-700 border-b pb-2">Contas a Receber</h3>
                         <div class="overflow-x-auto">
                             <table class="w-full text-sm text-left text-gray-500">
                                 <thead class="text-xs text-gray-700 uppercase bg-blue-100">
                                     <tr>
-                                        <th class="px-6 py-3">Data</th>
-                                        <th class="px-6 py-3">Cliente</th>
-                                        <th class="px-6 py-3">Origem</th>
-                                        <th class="px-6 py-3">Valor</th>
-                                        <th class="px-6 py-3">Status</th>
-                                        <th class="px-6 py-3">Ação</th>
+                                        <th class="px-4 py-3">Vencimento</th>
+                                        <th class="px-4 py-3">Data Recebimento</th>
+                                        <th class="px-4 py-3">Origem / Cliente</th>
+                                        <th class="px-4 py-3">Valor Previsto</th>
+                                        <th class="px-4 py-3">Valor Recebido</th>
+                                        <th class="px-4 py-3">Status</th>
+                                        <th class="px-4 py-3">Ação</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tbody-financeiro-receber">
@@ -326,21 +396,22 @@
                     <!-- Contas a Pagar -->
                     <div>
                         <div class="flex justify-between items-center mb-4 border-b pb-2">
-                            <h3 class="text-lg font-bold text-gray-700">Contas a Pagar (Despesas/RH/Fiscal)</h3>
+                            <h3 class="text-lg font-bold text-gray-700">Contas a Pagar</h3>
                             <button onclick="app.financeiro.abrirModalDespesa()" class="text-sm bg-red-600 text-white hover:bg-red-700 px-3 py-1 rounded transition">
-                                <i class="fa-solid fa-plus mr-1"></i> Lançar Despesa Manual
+                                <i class="fa-solid fa-plus mr-1"></i> Lançar Nova Conta
                             </button>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-sm text-left text-gray-500">
                                 <thead class="text-xs text-gray-700 uppercase bg-red-100">
                                     <tr>
-                                        <th class="px-6 py-3">Vencimento</th>
-                                        <th class="px-6 py-3">Descrição</th>
-                                        <th class="px-6 py-3">Categoria</th>
-                                        <th class="px-6 py-3">Valor</th>
-                                        <th class="px-6 py-3">Status</th>
-                                        <th class="px-6 py-3">Ação</th>
+                                        <th class="px-4 py-3">Vencimento</th>
+                                        <th class="px-4 py-3">Data Pagamento</th>
+                                        <th class="px-4 py-3">Descrição / Categoria</th>
+                                        <th class="px-4 py-3">Valor Previsto</th>
+                                        <th class="px-4 py-3">Valor Pago</th>
+                                        <th class="px-4 py-3">Status</th>
+                                        <th class="px-4 py-3">Ação</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tbody-financeiro-pagar">
@@ -354,15 +425,34 @@
 
             <!-- TELA 6: RH (Calculadora de Folha) -->
             <section id="view-rh" class="hidden-section">
-                <div class="bg-white rounded-lg shadow p-6 max-w-4xl mx-auto">
-                    <h3 class="text-xl font-bold text-gray-700 mb-6 border-b pb-2">Calculadora de Folha de Pagamento</h3>
+                <div class="bg-white rounded-lg shadow p-6 max-w-5xl mx-auto">
+                    <h3 class="text-xl font-bold text-gray-700 mb-6 border-b pb-2">Calculadora de Folha e Registro de Funcionário</h3>
                     
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <!-- Formulário de Cálculo -->
+                        <!-- Formulário -->
                         <div>
+                            <!-- Dados Funcionário -->
+                            <div class="mb-4 p-4 bg-gray-50 rounded border">
+                                <h4 class="text-sm font-bold text-gray-600 mb-2">Dados do Colaborador</h4>
+                                <div class="mb-2">
+                                    <label class="block text-xs text-gray-500">Nome Funcionário</label>
+                                    <input type="text" id="rh-nome" placeholder="Ex: Maria Souza" class="w-full border p-2 rounded text-sm">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-xs text-gray-500">Departamento</label>
+                                        <input type="text" id="rh-depto" placeholder="Ex: Vendas" class="w-full border p-2 rounded text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-500">Função</label>
+                                        <input type="text" id="rh-funcao" placeholder="Ex: Vendedora" class="w-full border p-2 rounded text-sm">
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="mb-4">
-                                <label class="block text-sm font-medium text-gray-700">Referência / Descrição</label>
-                                <input type="text" id="rh-desc" placeholder="Ex: Folha de Pagamento - Abril/2026" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                                <label class="block text-sm font-medium text-gray-700">Referência (Mês/Ano)</label>
+                                <input type="text" id="rh-desc" placeholder="Ex: Abril/2026" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 text-sm">
                             </div>
 
                             <div class="mb-4 p-4 bg-gray-50 rounded border">
@@ -379,7 +469,6 @@
 
                             <div class="mb-4 p-4 bg-gray-50 rounded border">
                                 <h4 class="text-sm font-bold text-gray-600 mb-2">Descontos (-)</h4>
-                                
                                 <div class="grid grid-cols-2 gap-2 mb-2">
                                     <div>
                                         <label class="block text-xs text-gray-500">INSS</label>
@@ -422,7 +511,7 @@
                                         <span class="text-lg font-bold text-blue-900">Total Líquido:</span>
                                         <span class="text-2xl font-bold text-blue-600" id="rh-total-liquido">R$ 0,00</span>
                                     </div>
-                                    <p class="text-xs text-blue-400 mt-1 text-right">Valor a ser lançado no Financeiro</p>
+                                    <p class="text-xs text-blue-400 mt-1 text-right">Valor a ser lançado no Contas a Pagar</p>
                                 </div>
                             </div>
 
@@ -440,21 +529,51 @@
 
     <!-- Modal Novo Produto -->
     <div id="modal-produto" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50 modal">
-        <div class="bg-white p-6 rounded-lg shadow-xl w-96">
-            <h3 class="text-lg font-bold mb-4">Novo Produto</h3>
-            <input type="text" id="prod-nome" placeholder="Nome do Produto" class="w-full border p-2 mb-2 rounded">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-[500px]">
+            <h3 class="text-lg font-bold mb-4 border-b pb-2">Novo Produto</h3>
             
-            <div class="flex gap-2">
-                <input type="text" id="prod-sku" placeholder="SKU" class="w-1/3 border p-2 mb-2 rounded">
-                <input type="text" id="prod-local" placeholder="Local (Ex: Corredor A)" class="w-2/3 border p-2 mb-2 rounded bg-yellow-50">
+            <div class="grid grid-cols-2 gap-2 mb-2">
+                <div class="col-span-2">
+                    <label class="block text-xs text-gray-600">Nome do Produto</label>
+                    <input type="text" id="prod-nome" class="w-full border p-2 rounded">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-600">Fornecedor Padrão</label>
+                    <select id="prod-fornecedor" class="w-full border p-2 rounded bg-gray-50">
+                        <!-- Populado via JS -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-600">Unidade de Medida</label>
+                    <select id="prod-unidade" class="w-full border p-2 rounded">
+                        <option value="Un">Un (Unidade)</option>
+                        <option value="Kg">Kg (Quilograma)</option>
+                        <option value="Cx">Cx (Caixa)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-600">SKU / Código</label>
+                    <input type="text" id="prod-sku" class="w-full border p-2 rounded">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-600">Localização</label>
+                    <input type="text" id="prod-local" placeholder="Ex: Corredor A" class="w-full border p-2 rounded">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-600">Preço Custo (R$)</label>
+                    <input type="number" id="prod-custo" class="w-full border p-2 rounded" step="0.01">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-600">Preço Venda (R$)</label>
+                    <input type="number" id="prod-preco" class="w-full border p-2 rounded" step="0.01">
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs text-gray-600">Estoque Inicial</label>
+                    <input type="number" id="prod-estoque" class="w-full border p-2 rounded">
+                </div>
             </div>
 
-            <div class="flex gap-2">
-                <input type="number" id="prod-custo" placeholder="Preço Custo" class="w-1/2 border p-2 mb-2 rounded" step="0.01">
-                <input type="number" id="prod-preco" placeholder="Preço Venda" class="w-1/2 border p-2 mb-2 rounded" step="0.01">
-            </div>
-            <input type="number" id="prod-estoque" placeholder="Estoque Inicial" class="w-full border p-2 mb-2 rounded">
-            <div class="flex justify-end gap-2 mt-4">
+            <div class="flex justify-end gap-2 mt-4 border-t pt-4">
                 <button onclick="document.getElementById('modal-produto').classList.add('hidden'); document.getElementById('modal-produto').classList.remove('flex')" class="px-4 py-2 bg-gray-200 rounded">Cancelar</button>
                 <button onclick="app.produtos.salvar()" class="px-4 py-2 bg-green-600 text-white rounded">Salvar</button>
             </div>
@@ -462,50 +581,117 @@
     </div>
 
     <!-- Modal Novo Parceiro -->
-    <div id="modal-parceiro" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50 modal">
-        <div class="bg-white p-6 rounded-lg shadow-xl w-96">
-            <h3 class="text-lg font-bold mb-4">Novo Parceiro</h3>
-            <label class="block text-xs text-gray-600">Nome / Razão Social</label>
-            <input type="text" id="parc-nome" class="w-full border p-2 mb-2 rounded">
+    <div id="modal-parceiro" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50 modal overflow-y-auto">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-[600px] my-8">
+            <h3 class="text-lg font-bold mb-4 border-b pb-2">Novo Parceiro</h3>
             
-            <label class="block text-xs text-gray-600">CPF / CNPJ</label>
-            <input type="text" id="parc-doc" class="w-full border p-2 mb-2 rounded">
+            <div class="grid grid-cols-2 gap-3">
+                <div class="col-span-2">
+                    <label class="block text-xs text-gray-600 font-semibold">Nome / Razão Social</label>
+                    <input type="text" id="parc-nome" class="w-full border p-2 rounded">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-600 font-semibold">CPF / CNPJ</label>
+                    <input type="text" id="parc-doc" class="w-full border p-2 rounded">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-600 font-semibold">Tipo de Parceiro</label>
+                    <select id="parc-tipo" class="w-full border p-2 rounded bg-blue-50">
+                        <option value="Cliente">Cliente</option>
+                        <option value="Fornecedor">Fornecedor</option>
+                        <option value="Ambos">Ambos</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-600 font-semibold">Telefone / Contato</label>
+                    <input type="text" id="parc-tel" class="w-full border p-2 rounded">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-600 font-semibold">Condição de Pagto Padrão</label>
+                    <select id="parc-cond" class="w-full border p-2 rounded bg-yellow-50">
+                        <option value="À vista">À vista</option>
+                        <option value="Pix">Pix</option>
+                        <option value="Débito">Débito</option>
+                        <option value="Cartão Crédito 1x">Cartão Crédito 1x</option>
+                        <option value="Boleto 15d">Boleto 15d</option>
+                        <option value="Boleto 30d">Boleto 30d</option>
+                        <option value="Boleto 45d">Boleto 45d</option>
+                    </select>
+                </div>
+                
+                <div class="col-span-2 mt-2">
+                    <h4 class="text-sm font-bold text-gray-700 border-b pb-1 mb-2">Endereço</h4>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-600">CEP</label>
+                    <input type="text" id="parc-cep" class="w-full border p-2 rounded">
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs text-gray-600">Logradouro (Rua/Av)</label>
+                    <input type="text" id="parc-logradouro" class="w-full border p-2 rounded">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-600">Número</label>
+                    <input type="text" id="parc-numero" class="w-full border p-2 rounded">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-600">Bairro</label>
+                    <input type="text" id="parc-bairro" class="w-full border p-2 rounded">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-600">Cidade</label>
+                    <input type="text" id="parc-cidade" class="w-full border p-2 rounded">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-600">UF</label>
+                    <input type="text" id="parc-uf" maxlength="2" class="w-full border p-2 rounded uppercase">
+                </div>
+            </div>
 
-            <label class="block text-xs text-gray-600">Tipo de Parceiro</label>
-            <select id="parc-tipo" class="w-full border p-2 mb-2 rounded bg-blue-50">
-                <option value="Cliente">Cliente</option>
-                <option value="Fornecedor">Fornecedor</option>
-                <option value="Ambos">Ambos</option>
-            </select>
-
-            <label class="block text-xs text-gray-600">Telefone / Contato</label>
-            <input type="text" id="parc-tel" class="w-full border p-2 mb-2 rounded">
-
-            <div class="flex justify-end gap-2 mt-4">
+            <div class="flex justify-end gap-2 mt-6 border-t pt-4">
                 <button onclick="document.getElementById('modal-parceiro').classList.add('hidden'); document.getElementById('modal-parceiro').classList.remove('flex')" class="px-4 py-2 bg-gray-200 rounded">Cancelar</button>
-                <button onclick="app.parceiros.salvar()" class="px-4 py-2 bg-blue-600 text-white rounded">Salvar</button>
+                <button onclick="app.parceiros.salvar()" class="px-4 py-2 bg-blue-600 text-white rounded">Salvar Parceiro</button>
             </div>
         </div>
     </div>
 
     <!-- Modal Movimentação de Estoque -->
     <div id="modal-estoque" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50 modal">
-        <div class="bg-white p-6 rounded-lg shadow-xl w-96">
-            <h3 class="text-lg font-bold mb-4" id="titulo-modal-estoque">Registrar Movimentação</h3>
+        <div class="bg-white p-6 rounded-lg shadow-xl w-[450px]">
+            <h3 class="text-lg font-bold mb-4 border-b pb-2" id="titulo-modal-estoque">Registrar Movimentação</h3>
             <input type="hidden" id="est-tipo">
             
-            <label class="block text-xs text-gray-600">Produto</label>
-            <select id="est-produto" class="w-full border p-2 mb-2 rounded">
-                <!-- Populado JS -->
-            </select>
-
-            <label class="block text-xs text-gray-600">Quantidade</label>
-            <input type="number" id="est-qtd" class="w-full border p-2 mb-2 rounded" placeholder="0" min="1">
+            <div class="mb-3">
+                <label class="block text-xs text-gray-600 font-semibold">Produto</label>
+                <select id="est-produto" class="w-full border p-2 rounded bg-gray-50">
+                    <!-- Populado JS -->
+                </select>
+            </div>
             
-            <label class="block text-xs text-gray-600">Motivo / Observação</label>
-            <input type="text" id="est-obs" class="w-full border p-2 mb-4 rounded" placeholder="Ex: Compra NF 101, Quebra, Inventário">
+            <div class="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                    <label class="block text-xs text-gray-600 font-semibold">Quantidade</label>
+                    <input type="number" id="est-qtd" class="w-full border p-2 rounded" placeholder="0" min="1">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-600 font-semibold">Nº Doc/Pedido</label>
+                    <input type="text" id="est-doc" class="w-full border p-2 rounded" placeholder="NF/Ped">
+                </div>
+            </div>
 
-            <div class="flex justify-end gap-2 mt-4">
+            <div class="mb-3">
+                <label class="block text-xs text-gray-600 font-semibold">Fornecedor / Cliente (Opcional)</label>
+                <select id="est-parceiro" class="w-full border p-2 rounded">
+                    <!-- Populado JS -->
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-xs text-gray-600 font-semibold">Motivo / Observação</label>
+                <input type="text" id="est-obs" class="w-full border p-2 rounded" placeholder="Ex: Ajuste, Inventário">
+            </div>
+
+            <div class="flex justify-end gap-2 mt-4 border-t pt-4">
                 <button onclick="document.getElementById('modal-estoque').classList.add('hidden'); document.getElementById('modal-estoque').classList.remove('flex')" class="px-4 py-2 bg-gray-200 rounded">Cancelar</button>
                 <button onclick="app.estoque.salvar()" class="px-4 py-2 bg-blue-600 text-white rounded">Confirmar</button>
             </div>
@@ -515,16 +701,17 @@
     <!-- Modal Nova Despesa -->
     <div id="modal-despesa" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50 modal">
         <div class="bg-white p-6 rounded-lg shadow-xl w-96">
-            <h3 class="text-lg font-bold mb-4">Lançar Despesa Manual</h3>
-            <label class="block text-xs text-gray-600">Descrição</label>
-            <input type="text" id="desp-desc" placeholder="Ex: Folha Pagamento Abril" class="w-full border p-2 mb-2 rounded">
+            <h3 class="text-lg font-bold mb-4 border-b pb-2">Lançar Nova Conta a Pagar</h3>
+            
+            <label class="block text-xs text-gray-600">Descrição / Favorecido</label>
+            <input type="text" id="desp-desc" placeholder="Ex: Energia Elétrica - CPFL" class="w-full border p-2 mb-2 rounded">
             
             <label class="block text-xs text-gray-600">Categoria</label>
             <select id="desp-cat" class="w-full border p-2 mb-2 rounded">
-                <option value="RH">Recursos Humanos (Folha/Benefícios)</option>
-                <option value="Fiscal">Impostos e Taxas</option>
                 <option value="Operacional">Despesas Operacionais</option>
-                <option value="Fornecedor">Pagamento Fornecedor</option>
+                <option value="RH (Folha)">Recursos Humanos (Folha/Benefícios)</option>
+                <option value="Fiscal">Impostos e Taxas</option>
+                <option value="Fornecedor">Pagamento Fornecedor (Compras)</option>
             </select>
             
             <label class="block text-xs text-gray-600">Valor (R$)</label>
@@ -533,9 +720,30 @@
             <label class="block text-xs text-gray-600">Data Vencimento</label>
             <input type="date" id="desp-data" class="w-full border p-2 mb-2 rounded">
 
-            <div class="flex justify-end gap-2 mt-4">
+            <div class="flex justify-end gap-2 mt-4 border-t pt-4">
                 <button onclick="document.getElementById('modal-despesa').classList.add('hidden'); document.getElementById('modal-despesa').classList.remove('flex')" class="px-4 py-2 bg-gray-200 rounded">Cancelar</button>
-                <button onclick="app.financeiro.salvarDespesa()" class="px-4 py-2 bg-red-600 text-white rounded">Lançar</button>
+                <button onclick="app.financeiro.salvarDespesa()" class="px-4 py-2 bg-red-600 text-white rounded">Lançar Conta</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Recebimento/Pagamento (Baixa Financeira) -->
+    <div id="modal-baixa-financeira" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50 modal">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-96">
+            <h3 class="text-lg font-bold mb-4 border-b pb-2" id="baixa-titulo">Baixar Lançamento</h3>
+            <input type="hidden" id="baixa-id">
+            
+            <p class="text-sm text-gray-600 mb-4" id="baixa-resumo">Lançamento: ...</p>
+            
+            <label class="block text-xs text-gray-600 font-semibold" id="baixa-label-data">Data de Pagamento</label>
+            <input type="date" id="baixa-data" class="w-full border p-2 mb-3 rounded">
+
+            <label class="block text-xs text-gray-600 font-semibold" id="baixa-label-valor">Valor Efetivado (R$)</label>
+            <input type="number" id="baixa-valor" class="w-full border p-2 mb-4 rounded bg-gray-50" step="0.01">
+
+            <div class="flex justify-end gap-2 border-t pt-4">
+                <button onclick="document.getElementById('modal-baixa-financeira').classList.add('hidden'); document.getElementById('modal-baixa-financeira').classList.remove('flex')" class="px-4 py-2 bg-gray-200 rounded">Cancelar</button>
+                <button onclick="app.financeiro.confirmarBaixa()" class="px-4 py-2 bg-green-600 text-white rounded">Confirmar Baixa</button>
             </div>
         </div>
     </div>
@@ -547,20 +755,19 @@
                 <i class="fa-solid fa-check text-green-600 text-3xl"></i>
             </div>
             <h3 class="text-xl font-bold mb-2">Pedido Faturado!</h3>
-            <p class="text-gray-600 mb-4">Estoque atualizado e Conta a Receber gerada.</p>
-            <button onclick="app.ui.fecharModalSucesso()" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">OK</button>
+            <p class="text-gray-600 mb-4">Estoque atualizado e Títulos gerados no Financeiro com base na condição de pagamento.</p>
+            <button onclick="app.ui.fecharModalSucesso()" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">OK, Voltar ao Painel</button>
         </div>
     </div>
 
     <script>
         /**
          * Aplicação ERP Escolar - Lógica Frontend
-         * Utiliza localStorage para persistência de dados.
          */
         const app = {
             data: {
                 produtos: [],
-                parceiros: [], // Substitui 'clientes'
+                parceiros: [], 
                 vendas: [],
                 financeiro: [],
                 movimentacoes: []
@@ -572,13 +779,11 @@
                 this.storage.load();
                 this.ui.renderizarTudo();
                 
-                // Setar data de hoje nos inputs date
                 const hoje = new Date().toISOString().split('T')[0];
                 document.getElementById('venda-data').value = hoje;
                 document.getElementById('desp-data').value = hoje;
             },
 
-            // Resetar dados para demonstração
             resetData: function() {
                 if(confirm("Deseja apagar todos os dados e restaurar o padrão?")) {
                     localStorage.removeItem('erp_data');
@@ -586,7 +791,6 @@
                 }
             },
 
-            // Navegação
             navigate: function(viewId) {
                 document.querySelectorAll('section').forEach(el => el.classList.add('hidden-section'));
                 document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
@@ -608,7 +812,6 @@
                 };
                 document.getElementById('page-title').innerText = titulos[viewId] || 'EduERP';
                 
-                // Re-renderizar ao navegar para garantir dados frescos
                 if(viewId === 'dashboard') this.ui.renderDashboard();
                 if(viewId === 'financeiro') app.financeiro.render();
                 if(viewId === 'produtos') app.produtos.render();
@@ -616,54 +819,54 @@
                 if(viewId === 'estoque') this.estoque.render();
             },
 
-            // Módulo de Armazenamento
             storage: {
                 load: function() {
                     const stored = localStorage.getItem('erp_data');
                     if (stored) {
                         app.data = JSON.parse(stored);
-                        // Migração de Clientes (Antigo) para Parceiros (Novo)
+                        
+                        // Migrações de estrutura caso dados antigos existam
                         if (app.data.clientes && !app.data.parceiros) {
                             app.data.parceiros = app.data.clientes.map(c => ({
-                                id: c.id,
-                                nome: c.nome,
-                                doc: '000.000.000-00',
-                                tipo: 'Cliente',
-                                telefone: '-'
+                                id: c.id, nome: c.nome, doc: '000.000.000-00', tipo: 'Cliente', telefone: '-'
                             }));
                             delete app.data.clientes;
                         }
                         
-                        // Garante inicializações
                         if (!app.data.movimentacoes) app.data.movimentacoes = [];
                         if (!app.data.parceiros) app.data.parceiros = [];
                         
-                        // Garante campos de produto
                         app.data.produtos.forEach(p => { 
                             if(!p.localizacao) p.localizacao = 'Geral'; 
                             if(!p.precoCusto) p.precoCusto = 0;
+                            if(!p.unidade) p.unidade = 'Un';
+                            if(!p.fornecedorId) p.fornecedorId = '';
+                        });
+                        app.data.parceiros.forEach(p => {
+                            if(!p.condicaoPagamentoPadrao) p.condicaoPagamentoPadrao = 'À vista';
+                        });
+                        app.data.financeiro.forEach(f => {
+                            if(!f.valorPago) f.valorPago = null;
+                            if(!f.dataPagamento) f.dataPagamento = null;
                         });
 
                     } else {
-                        // Seed Data (Dados iniciais)
                         app.data = {
                             produtos: [
-                                { id: 1, sku: 'CAN01', nome: 'Caneta Azul Esferográfica', precoCusto: 1.00, preco: 2.50, estoque: 150, localizacao: 'A-01' },
-                                { id: 2, sku: 'CAD99', nome: 'Caderno Univ. 10 Matérias', precoCusto: 12.00, preco: 22.90, estoque: 20, localizacao: 'B-04' },
-                                { id: 3, sku: 'LAP02', nome: 'Lápis Preto HB', precoCusto: 0.30, preco: 1.00, estoque: 300, localizacao: 'A-02' },
-                                { id: 4, sku: 'BOR01', nome: 'Borracha Branca', precoCusto: 0.50, preco: 1.50, estoque: 50, localizacao: 'CX-10' }
+                                { id: 1, sku: 'CAN01', nome: 'Caneta Azul Esferográfica', unidade: 'Un', precoCusto: 1.00, preco: 2.50, estoque: 150, localizacao: 'A-01', fornecedorId: 3 },
+                                { id: 2, sku: 'CAD99', nome: 'Caderno Univ. 10 Matérias', unidade: 'Un', precoCusto: 12.00, preco: 22.90, estoque: 20, localizacao: 'B-04', fornecedorId: 3 }
                             ],
                             parceiros: [
-                                { id: 1, nome: 'Mercado Exemplo LTDA', doc: '12.345.678/0001-90', tipo: 'Cliente', telefone: '(11) 9999-9999' },
-                                { id: 2, nome: 'João da Silva', doc: '123.456.789-00', tipo: 'Cliente', telefone: '(14) 98888-8888' },
-                                { id: 3, nome: 'Papelaria Atacado S/A', doc: '98.765.432/0001-10', tipo: 'Fornecedor', telefone: '(11) 3333-3333' }
+                                { id: 1, nome: 'Escola Modelo LTDA', doc: '12.345.678/0001-90', tipo: 'Cliente', telefone: '(11) 9999-9999', cep: '01001-000', logradouro: 'Praça da Sé', numero: '1', bairro: 'Sé', cidade: 'São Paulo', uf: 'SP', condicaoPagamentoPadrao: 'Boleto 30d' },
+                                { id: 2, nome: 'João da Silva', doc: '123.456.789-00', tipo: 'Cliente', telefone: '(14) 98888-8888', cep: '', logradouro: '', numero: '', bairro: '', cidade: '', uf: '', condicaoPagamentoPadrao: 'Pix' },
+                                { id: 3, nome: 'Papelaria Atacado S/A', doc: '98.765.432/0001-10', tipo: 'Fornecedor', telefone: '(11) 3333-3333', cep: '', logradouro: '', numero: '', bairro: '', cidade: '', uf: '', condicaoPagamentoPadrao: 'Boleto 15d' }
                             ],
                             vendas: [],
                             financeiro: [
-                                { id: 101, data: '2026-04-01', descricao: 'Aluguel Sala', categoria: 'Operacional', valor: 1200.00, tipo: 'Pagar', status: 'Pendente' }
+                                { id: 101, data: '2026-04-01', descricao: 'Aluguel Sala', categoria: 'Operacional', valor: 1200.00, tipo: 'Pagar', status: 'Pendente', valorPago: null, dataPagamento: null }
                             ],
                             movimentacoes: [
-                                { id: 1, data: '2026-04-01', tipo: 'Entrada', produto: 'Caneta Azul Esferográfica', qtd: 150, local: 'A-01', obs: 'Saldo Inicial' }
+                                { id: 1, data: '2026-04-01', tipo: 'Entrada', produto: 'Caneta Azul Esferográfica', qtd: 150, local: 'A-01', obs: 'Saldo Inicial', parceiroId: '', numeroDocumento: '' }
                             ]
                         };
                         this.save();
@@ -677,17 +880,58 @@
             // Módulo de Produtos
             produtos: {
                 render: function() {
+                    this.preencherFornecedores();
+                    this.filtrar(); // O render principal agora é o filtro que mostra tudo no início
+                },
+                preencherFornecedores: function() {
+                    const fornecedores = app.data.parceiros.filter(p => p.tipo === 'Fornecedor' || p.tipo === 'Ambos');
+                    
+                    // Select filtro
+                    const selFiltro = document.getElementById('busca-prod-forn');
+                    selFiltro.innerHTML = '<option value="">Todos os Fornecedores</option>';
+                    // Select modal
+                    const selModal = document.getElementById('prod-fornecedor');
+                    selModal.innerHTML = '<option value="">Nenhum/Próprio</option>';
+
+                    fornecedores.forEach(f => {
+                        selFiltro.innerHTML += `<option value="${f.id}">${f.nome}</option>`;
+                        selModal.innerHTML += `<option value="${f.id}">${f.nome}</option>`;
+                    });
+                },
+                filtrar: function() {
+                    const termoNome = document.getElementById('busca-prod-nome').value.toLowerCase();
+                    const termoForn = document.getElementById('busca-prod-forn').value;
+                    const minEstoque = document.getElementById('busca-prod-est-min').value;
+                    const maxEstoque = document.getElementById('busca-prod-est-max').value;
+
                     const tbody = document.getElementById('tbody-produtos');
                     tbody.innerHTML = '';
-                    app.data.produtos.forEach(p => {
+
+                    const filtrados = app.data.produtos.filter(p => {
+                        let ok = true;
+                        if(termoNome && !p.nome.toLowerCase().includes(termoNome) && !p.sku.toLowerCase().includes(termoNome)) ok = false;
+                        if(termoForn && String(p.fornecedorId) !== termoForn) ok = false;
+                        if(minEstoque && p.estoque < parseFloat(minEstoque)) ok = false;
+                        if(maxEstoque && p.estoque > parseFloat(maxEstoque)) ok = false;
+                        return ok;
+                    });
+
+                    filtrados.forEach(p => {
+                        let fornNome = '-';
+                        if(p.fornecedorId) {
+                            const f = app.data.parceiros.find(x => x.id === parseInt(p.fornecedorId));
+                            if(f) fornNome = f.nome;
+                        }
+
                         const row = `
                             <tr class="bg-white border-b hover:bg-gray-50">
                                 <td class="px-6 py-4 font-medium text-gray-900">${p.sku}</td>
                                 <td class="px-6 py-4">${p.nome}</td>
-                                <td class="px-6 py-4 text-xs font-semibold text-gray-500 bg-gray-100 rounded">${p.localizacao || '-'}</td>
+                                <td class="px-6 py-4 text-xs">${p.unidade}</td>
+                                <td class="px-6 py-4 text-xs text-gray-500">${fornNome}</td>
                                 <td class="px-6 py-4 text-gray-500">R$ ${p.precoCusto ? p.precoCusto.toFixed(2) : '0.00'}</td>
                                 <td class="px-6 py-4">R$ ${p.preco.toFixed(2)}</td>
-                                <td class="px-6 py-4 ${p.estoque < 10 ? 'text-red-600 font-bold' : 'text-green-600'}">${p.estoque} un</td>
+                                <td class="px-6 py-4 ${p.estoque < 10 ? 'text-red-600 font-bold' : 'text-green-600'}">${p.estoque}</td>
                                 <td class="px-6 py-4">
                                     <button onclick="app.produtos.excluir(${p.id})" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash"></i></button>
                                 </td>
@@ -695,26 +939,26 @@
                         `;
                         tbody.innerHTML += row;
                     });
-                    
-                    // Atualiza select de produtos na venda e no estoque
+
+                    // Atualiza select de produtos na venda e estoque globalmente
                     const selectVenda = document.getElementById('venda-produto-select');
                     const selectEstoque = document.getElementById('est-produto');
                     
-                    [selectVenda, selectEstoque].forEach(sel => {
-                        if(sel) {
-                            sel.innerHTML = '';
-                            app.data.produtos.forEach(p => {
-                                sel.innerHTML += `<option value="${p.id}">${p.nome} (Estoque: ${p.estoque})</option>`;
-                            });
-                        }
+                    if(selectVenda) selectVenda.innerHTML = '';
+                    if(selectEstoque) selectEstoque.innerHTML = '';
+                    
+                    app.data.produtos.forEach(p => {
+                        if(selectVenda) selectVenda.innerHTML += `<option value="${p.id}">${p.nome} (Est: ${p.estoque})</option>`;
+                        if(selectEstoque) selectEstoque.innerHTML += `<option value="${p.id}">${p.nome} (Est: ${p.estoque})</option>`;
                     });
                 },
                 abrirModal: function() {
                     const modal = document.getElementById('modal-produto');
                     modal.classList.remove('hidden');
                     modal.classList.add('flex');
-                    // Limpar campos
                     document.getElementById('prod-nome').value = '';
+                    document.getElementById('prod-fornecedor').value = '';
+                    document.getElementById('prod-unidade').value = 'Un';
                     document.getElementById('prod-sku').value = '';
                     document.getElementById('prod-local').value = '';
                     document.getElementById('prod-custo').value = '';
@@ -723,6 +967,8 @@
                 },
                 salvar: function() {
                     const nome = document.getElementById('prod-nome').value;
+                    const fornecedorId = document.getElementById('prod-fornecedor').value;
+                    const unidade = document.getElementById('prod-unidade').value;
                     const sku = document.getElementById('prod-sku').value;
                     const local = document.getElementById('prod-local').value;
                     const custo = parseFloat(document.getElementById('prod-custo').value);
@@ -730,13 +976,13 @@
                     const estoque = parseInt(document.getElementById('prod-estoque').value);
 
                     if (!nome || !sku || isNaN(preco) || isNaN(estoque)) {
-                        alert("Preencha todos os campos corretamente.");
+                        alert("Preencha todos os campos obrigatórios (Nome, SKU, Preços e Estoque).");
                         return;
                     }
 
                     const novoProd = {
                         id: Date.now(),
-                        sku, nome, 
+                        sku, nome, unidade, fornecedorId,
                         precoCusto: isNaN(custo) ? 0 : custo,
                         preco, 
                         estoque,
@@ -745,7 +991,6 @@
 
                     app.data.produtos.push(novoProd);
                     
-                    // Registrar movimentação de saldo inicial
                     if(estoque > 0) {
                         app.data.movimentacoes.push({
                             id: Date.now(),
@@ -754,14 +999,15 @@
                             produto: nome,
                             qtd: estoque,
                             local: local,
-                            obs: 'Cadastro Inicial'
+                            obs: 'Cadastro Inicial',
+                            numeroDocumento: '-',
+                            parceiroId: fornecedorId
                         });
                     }
 
                     app.storage.save();
                     app.produtos.render();
                     
-                    // Fechar modal
                     document.getElementById('modal-produto').classList.add('hidden');
                     document.getElementById('modal-produto').classList.remove('flex');
                     alert("Produto cadastrado com sucesso!");
@@ -772,36 +1018,30 @@
                         app.storage.save();
                         app.produtos.render();
                     }
-                },
-                filtrar: function() {
-                    const termo = document.getElementById('busca-produto').value.toLowerCase();
-                    const linhas = document.querySelectorAll('#tbody-produtos tr');
-                    linhas.forEach(linha => {
-                        const texto = linha.innerText.toLowerCase();
-                        linha.style.display = texto.includes(termo) ? '' : 'none';
-                    });
                 }
             },
 
-            // Módulo de Parceiros (NOVO)
+            // Módulo de Parceiros
             parceiros: {
                 render: function() {
                     const tbody = document.getElementById('tbody-parceiros');
                     tbody.innerHTML = '';
                     
                     app.data.parceiros.forEach(p => {
-                        // Badge de tipo
                         let cor = 'bg-gray-100 text-gray-800';
                         if(p.tipo === 'Cliente') cor = 'bg-blue-100 text-blue-800';
                         if(p.tipo === 'Fornecedor') cor = 'bg-orange-100 text-orange-800';
                         if(p.tipo === 'Ambos') cor = 'bg-purple-100 text-purple-800';
 
+                        const loc = p.cidade ? `${p.cidade}/${p.uf}` : '-';
+
                         const row = `
                             <tr class="bg-white border-b hover:bg-gray-50">
-                                <td class="px-6 py-4 font-medium text-gray-900">${p.nome}</td>
+                                <td class="px-6 py-4 font-medium text-gray-900">${p.nome} <br><span class="text-xs text-gray-400 font-normal">${p.telefone}</span></td>
                                 <td class="px-6 py-4">${p.doc}</td>
                                 <td class="px-6 py-4"><span class="${cor} text-xs font-semibold px-2.5 py-0.5 rounded">${p.tipo}</span></td>
-                                <td class="px-6 py-4 text-gray-500">${p.telefone}</td>
+                                <td class="px-6 py-4 text-xs">${loc}</td>
+                                <td class="px-6 py-4 text-xs">${p.condicaoPagamentoPadrao || '-'}</td>
                                 <td class="px-6 py-4">
                                     <button onclick="app.parceiros.excluir(${p.id})" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash"></i></button>
                                 </td>
@@ -815,27 +1055,34 @@
                     modal.classList.remove('hidden');
                     modal.classList.add('flex');
                     
-                    document.getElementById('parc-nome').value = '';
-                    document.getElementById('parc-doc').value = '';
+                    ['parc-nome', 'parc-doc', 'parc-tel', 'parc-cep', 'parc-logradouro', 'parc-numero', 'parc-bairro', 'parc-cidade', 'parc-uf'].forEach(id => document.getElementById(id).value = '');
                     document.getElementById('parc-tipo').value = 'Cliente';
-                    document.getElementById('parc-tel').value = '';
+                    document.getElementById('parc-cond').value = 'À vista';
                 },
                 salvar: function() {
                     const nome = document.getElementById('parc-nome').value;
                     const doc = document.getElementById('parc-doc').value;
                     const tipo = document.getElementById('parc-tipo').value;
-                    const tel = document.getElementById('parc-tel').value;
+                    const telefone = document.getElementById('parc-tel').value;
+                    const condicaoPagamentoPadrao = document.getElementById('parc-cond').value;
+                    const cep = document.getElementById('parc-cep').value;
+                    const logradouro = document.getElementById('parc-logradouro').value;
+                    const numero = document.getElementById('parc-numero').value;
+                    const bairro = document.getElementById('parc-bairro').value;
+                    const cidade = document.getElementById('parc-cidade').value;
+                    const uf = document.getElementById('parc-uf').value.toUpperCase();
 
                     if (!nome) return alert("Nome é obrigatório");
 
                     app.data.parceiros.push({
                         id: Date.now(),
-                        nome, doc, tipo, telefone: tel
+                        nome, doc, tipo, telefone, condicaoPagamentoPadrao,
+                        cep, logradouro, numero, bairro, cidade, uf
                     });
 
                     app.storage.save();
                     app.parceiros.render();
-                    app.vendas.renderClientes(); // Atualiza dropdown da venda
+                    app.vendas.renderClientes(); 
 
                     document.getElementById('modal-parceiro').classList.add('hidden');
                     document.getElementById('modal-parceiro').classList.remove('flex');
@@ -857,28 +1104,33 @@
                     const tbody = document.getElementById('tbody-movimentacoes');
                     tbody.innerHTML = '';
                     
-                    // Ordenar por data (mais recente primeiro)
                     const historico = [...app.data.movimentacoes].sort((a,b) => b.id - a.id);
 
                     historico.forEach(mov => {
                         const corBadge = mov.tipo === 'Entrada' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                        
+                        let parcNome = '-';
+                        if(mov.parceiroId) {
+                            const p = app.data.parceiros.find(x => x.id === parseInt(mov.parceiroId));
+                            if(p) parcNome = p.nome;
+                        }
+
                         const row = `
                             <tr class="bg-white border-b">
-                                <td class="px-6 py-4">${mov.data}</td>
-                                <td class="px-6 py-4"><span class="${corBadge} text-xs font-semibold px-2.5 py-0.5 rounded">${mov.tipo}</span></td>
-                                <td class="px-6 py-4">${mov.produto}</td>
-                                <td class="px-6 py-4 font-bold">${mov.qtd}</td>
-                                <td class="px-6 py-4 text-xs text-gray-500">${mov.local || '-'}</td>
-                                <td class="px-6 py-4">${mov.obs}</td>
+                                <td class="px-4 py-3">${mov.data}</td>
+                                <td class="px-4 py-3"><span class="${corBadge} text-xs font-semibold px-2.5 py-0.5 rounded">${mov.tipo}</span></td>
+                                <td class="px-4 py-3 text-xs">${mov.numeroDocumento || '-'}</td>
+                                <td class="px-4 py-3 text-xs">${parcNome}</td>
+                                <td class="px-4 py-3">${mov.produto}</td>
+                                <td class="px-4 py-3 font-bold">${mov.qtd}</td>
+                                <td class="px-4 py-3 text-xs text-gray-500">${mov.obs}</td>
                             </tr>
                         `;
                         tbody.innerHTML += row;
                     });
 
-                    // Totais do painel
                     document.getElementById('est-total-itens').innerText = app.data.produtos.length;
-                    
-                    const valorTotalEstoque = app.data.produtos.reduce((acc, p) => acc + (p.preco * p.estoque), 0);
+                    const valorTotalEstoque = app.data.produtos.reduce((acc, p) => acc + (p.precoCusto * p.estoque), 0); // Correção: Valor em estoque deve ser custo, não venda
                     document.getElementById('est-valor-total').innerText = "R$ " + valorTotalEstoque.toFixed(2);
                 },
                 abrirModal: function(tipo) {
@@ -886,18 +1138,25 @@
                     document.getElementById('est-tipo').value = tipo;
                     document.getElementById('est-qtd').value = '';
                     document.getElementById('est-obs').value = '';
+                    document.getElementById('est-doc').value = '';
                     
+                    // Popula parceiros no modal
+                    const selParceiro = document.getElementById('est-parceiro');
+                    selParceiro.innerHTML = '<option value="">Não Vinculado</option>';
+                    app.data.parceiros.forEach(p => {
+                        selParceiro.innerHTML += `<option value="${p.id}">${p.nome} (${p.tipo})</option>`;
+                    });
+
                     const modal = document.getElementById('modal-estoque');
                     modal.classList.remove('hidden');
                     modal.classList.add('flex');
-                    
-                    // Renderiza lista atualizada
-                    app.produtos.render(); 
                 },
                 salvar: function() {
                     const tipo = document.getElementById('est-tipo').value;
                     const prodId = parseInt(document.getElementById('est-produto').value);
                     const qtd = parseInt(document.getElementById('est-qtd').value);
+                    const doc = document.getElementById('est-doc').value;
+                    const parceiroId = document.getElementById('est-parceiro').value;
                     const obs = document.getElementById('est-obs').value;
 
                     if (!prodId || qtd <= 0) return alert("Informe um produto e quantidade válida.");
@@ -908,11 +1167,9 @@
                         if (produto.estoque < qtd) return alert(`Estoque insuficiente! Disponível: ${produto.estoque}`);
                         produto.estoque -= qtd;
                     } else {
-                        // Entrada
                         produto.estoque += qtd;
                     }
 
-                    // Registrar Log
                     app.data.movimentacoes.push({
                         id: Date.now(),
                         data: new Date().toISOString().split('T')[0],
@@ -920,12 +1177,13 @@
                         produto: produto.nome,
                         qtd: qtd,
                         local: produto.localizacao,
-                        obs: obs || 'Ajuste Manual'
+                        obs: obs || 'Ajuste Manual',
+                        numeroDocumento: doc,
+                        parceiroId: parceiroId
                     });
 
                     app.storage.save();
                     
-                    // Fechar e Atualizar
                     document.getElementById('modal-estoque').classList.add('hidden');
                     document.getElementById('modal-estoque').classList.remove('flex');
                     this.render();
@@ -937,13 +1195,30 @@
             vendas: {
                 renderClientes: function() {
                     const select = document.getElementById('venda-cliente');
-                    select.innerHTML = '';
-                    // Filtra apenas quem é Cliente ou Ambos
+                    select.innerHTML = '<option value="">Selecione um cliente...</option>';
                     const clientes = app.data.parceiros.filter(p => p.tipo === 'Cliente' || p.tipo === 'Ambos');
                     
                     clientes.forEach(c => {
-                        select.innerHTML += `<option value="${c.nome}">${c.nome}</option>`;
+                        select.innerHTML += `<option value="${c.id}">${c.nome} - ${c.doc || ''}</option>`;
                     });
+
+                    // Evento para preencher condição de pagamento ao selecionar cliente
+                    select.addEventListener('change', (e) => {
+                        const clienteId = parseInt(e.target.value);
+                        const c = app.data.parceiros.find(x => x.id === clienteId);
+                        if(c && c.condicaoPagamentoPadrao) {
+                            document.getElementById('venda-cond-pagto').value = c.condicaoPagamentoPadrao;
+                        }
+                    });
+                },
+                filtrarClientes: function() {
+                    const termo = document.getElementById('venda-busca-cliente').value.toLowerCase();
+                    const options = document.getElementById('venda-cliente').options;
+                    // Mock simple filter
+                    for(let i=0; i < options.length; i++) {
+                        const txt = options[i].text.toLowerCase();
+                        options[i].style.display = txt.includes(termo) || i === 0 ? '' : 'none';
+                    }
                 },
                 adicionarItem: function() {
                     const prodId = parseInt(document.getElementById('venda-produto-select').value);
@@ -953,18 +1228,16 @@
 
                     const produto = app.data.produtos.find(p => p.id === prodId);
                     
-                    // Validar estoque
                     if (produto.estoque < qtd) {
                         return alert(`Estoque insuficiente! Disponível: ${produto.estoque}`);
                     }
 
-                    // Adicionar ao carrinho temporário
                     app.carrinhoAtual.push({
                         produtoId: produto.id,
                         nome: produto.nome,
                         sku: produto.sku,
                         qtd: qtd,
-                        local: produto.localizacao, // Guarda local para o log
+                        local: produto.localizacao,
                         unitario: produto.preco,
                         total: produto.preco * qtd
                     });
@@ -1009,18 +1282,23 @@
                 },
                 finalizarVenda: function() {
                     if (app.carrinhoAtual.length === 0) return alert("Adicione itens ao pedido antes de finalizar.");
+                    
+                    const clienteIdStr = document.getElementById('venda-cliente').value;
+                    if(!clienteIdStr) return alert("Selecione um cliente.");
+                    const clienteId = parseInt(clienteIdStr);
+                    const clienteObj = app.data.parceiros.find(p => p.id === clienteId);
+                    const nomeCliente = clienteObj ? clienteObj.nome : 'Cliente Não Encontrado';
 
-                    const cliente = document.getElementById('venda-cliente').value;
                     const data = document.getElementById('venda-data').value;
+                    const numPedido = document.getElementById('venda-num-pedido').value || 'S/N';
+                    const condicaoPagto = document.getElementById('venda-cond-pagto').value;
                     let valorTotal = 0;
 
-                    // 1. Atualizar Estoque e Gerar Log de Saída
+                    // 1. Atualizar Estoque
                     app.carrinhoAtual.forEach(item => {
                         const prod = app.data.produtos.find(p => p.id === item.produtoId);
                         if(prod) {
                             prod.estoque -= item.qtd;
-                            
-                            // Log automático no estoque
                             app.data.movimentacoes.push({
                                 id: Date.now() + Math.random(),
                                 data: data,
@@ -1028,59 +1306,86 @@
                                 produto: prod.nome,
                                 qtd: item.qtd,
                                 local: prod.localizacao,
-                                obs: `Venda - ${cliente}`
+                                obs: `Venda - Cond: ${condicaoPagto}`,
+                                numeroDocumento: numPedido,
+                                parceiroId: clienteId
                             });
                         }
                         valorTotal += item.total;
                     });
 
-                    // 2. Criar Registro de Venda
                     const novaVenda = {
                         id: Date.now(),
-                        data,
-                        cliente,
+                        data, numPedido, clienteId, condicaoPagto,
                         itens: [...app.carrinhoAtual],
                         total: valorTotal
                     };
                     app.data.vendas.push(novaVenda);
 
-                    // 3. Gerar Financeiro (Contas a Receber)
-                    app.data.financeiro.push({
-                        id: Date.now() + 1,
-                        data,
-                        descricao: `Venda #${novaVenda.id.toString().slice(-4)}`,
-                        categoria: 'Vendas',
-                        cliente: cliente,
-                        valor: valorTotal,
-                        tipo: 'Receber',
-                        status: 'Pendente'
-                    });
+                    // 3. Gerar Financeiro (Contas a Receber) baseado na Condição
+                    let parcelas = 1;
+                    let diasParaVencimento = [0]; // default hoje
+                    let statusInicial = 'Pendente';
 
-                    // Salvar e Limpar
+                    if(condicaoPagto.includes('À vista') || condicaoPagto.includes('Pix') || condicaoPagto.includes('Débito')) {
+                        parcelas = 1; diasParaVencimento = [0]; statusInicial = 'Recebido'; // Baixa automática
+                    } else if(condicaoPagto === 'Cartão Crédito 1x') {
+                        parcelas = 1; diasParaVencimento = [30];
+                    } else if(condicaoPagto === 'Cartão Crédito 2x') {
+                        parcelas = 2; diasParaVencimento = [30, 60];
+                    } else if(condicaoPagto === 'Cartão Crédito 3x') {
+                        parcelas = 3; diasParaVencimento = [30, 60, 90];
+                    } else if(condicaoPagto === 'Boleto 15d') {
+                        parcelas = 1; diasParaVencimento = [15];
+                    } else if(condicaoPagto === 'Boleto 30d') {
+                        parcelas = 1; diasParaVencimento = [30];
+                    } else if(condicaoPagto === 'Boleto 45d') {
+                        parcelas = 1; diasParaVencimento = [45];
+                    }
+
+                    const valorParcela = valorTotal / parcelas;
+                    const baseDate = new Date(data);
+
+                    for(let i=0; i < parcelas; i++) {
+                        let vencimentoDate = new Date(baseDate);
+                        vencimentoDate.setDate(vencimentoDate.getDate() + diasParaVencimento[i]);
+                        const vencimentoStr = vencimentoDate.toISOString().split('T')[0];
+
+                        app.data.financeiro.push({
+                            id: Date.now() + i,
+                            data: vencimentoStr, // Data de vencimento
+                            descricao: `Venda Ped: ${numPedido} - Parc ${i+1}/${parcelas}`,
+                            categoria: 'Vendas',
+                            cliente: nomeCliente,
+                            valor: valorParcela,
+                            tipo: 'Receber',
+                            status: statusInicial,
+                            dataPagamento: statusInicial === 'Recebido' ? data : null,
+                            valorPago: statusInicial === 'Recebido' ? valorParcela : null
+                        });
+                    }
+
                     app.storage.save();
                     app.vendas.limparCarrinho();
                     
-                    // Feedback UI
                     const modal = document.getElementById('modal-sucesso');
                     modal.classList.remove('hidden');
                     modal.classList.add('flex');
                 }
             },
 
-            // Módulo RH (Nova Funcionalidade - ATUALIZADO)
+            // Módulo RH 
             rh: {
                 calcular: function() {
                     const salario = parseFloat(document.getElementById('rh-salario').value) || 0;
                     const extras = parseFloat(document.getElementById('rh-extras').value) || 0;
                     
-                    // Novos campos de desconto
                     const inss = parseFloat(document.getElementById('rh-desc-inss').value) || 0;
                     const irrf = parseFloat(document.getElementById('rh-desc-irrf').value) || 0;
                     const beneficios = parseFloat(document.getElementById('rh-desc-beneficios').value) || 0;
                     const outros = parseFloat(document.getElementById('rh-desc-outros').value) || 0;
                     
                     const descontos = inss + irrf + beneficios + outros;
-
                     const proventos = salario + extras;
                     const liquido = proventos - descontos;
 
@@ -1093,35 +1398,34 @@
                 lancarFinanceiro: function() {
                     const { liquido, valido } = this.calcular();
                     const desc = document.getElementById('rh-desc').value;
+                    const nome = document.getElementById('rh-nome').value;
+                    const depto = document.getElementById('rh-depto').value;
+                    const funcao = document.getElementById('rh-funcao').value;
 
-                    if (!valido || !desc) {
-                        return alert("Preencha a descrição e certifique-se que o valor líquido é maior que zero.");
+                    if (!valido || !desc || !nome) {
+                        return alert("Preencha Nome do Funcionário, Referência e certifique-se que o líquido é maior que zero.");
                     }
 
-                    // Cria a despesa
+                    const descCompleta = `Folha: ${nome} (${funcao} - ${depto}) | Ref: ${desc}`;
+
                     app.data.financeiro.push({
                         id: Date.now(),
-                        data: new Date().toISOString().split('T')[0],
-                        descricao: desc,
+                        data: new Date().toISOString().split('T')[0], // Data de Vencimento
+                        descricao: descCompleta,
                         categoria: 'RH (Folha)',
-                        cliente: '', 
+                        cliente: nome, 
                         valor: liquido,
                         tipo: 'Pagar',
-                        status: 'Pendente'
+                        status: 'Pendente',
+                        valorPago: null,
+                        dataPagamento: null
                     });
 
                     app.storage.save();
-                    alert("Folha lançada no Financeiro com sucesso!");
+                    alert("Folha lançada no Contas a Pagar com sucesso!");
                     
-                    // Limpar formulário
-                    document.getElementById('rh-desc').value = '';
-                    document.getElementById('rh-salario').value = '';
-                    document.getElementById('rh-extras').value = '';
-                    document.getElementById('rh-desc-inss').value = '';
-                    document.getElementById('rh-desc-irrf').value = '';
-                    document.getElementById('rh-desc-beneficios').value = '';
-                    document.getElementById('rh-desc-outros').value = '';
-                    this.calcular(); // Resetar totais visuais
+                    ['rh-nome','rh-depto','rh-funcao','rh-desc','rh-salario','rh-extras','rh-desc-inss','rh-desc-irrf','rh-desc-beneficios','rh-desc-outros'].forEach(id => document.getElementById(id).value = '');
+                    this.calcular(); 
                 }
             },
 
@@ -1131,49 +1435,91 @@
                     const tbodyReceber = document.getElementById('tbody-financeiro-receber');
                     const tbodyPagar = document.getElementById('tbody-financeiro-pagar');
                     
+                    const filtroIni = document.getElementById('fin-filtro-inicio').value;
+                    const filtroFim = document.getElementById('fin-filtro-fim').value;
+
                     tbodyReceber.innerHTML = '';
                     tbodyPagar.innerHTML = '';
 
-                    app.data.financeiro.forEach(lanc => {
+                    const titulosFiltrados = app.data.financeiro.filter(lanc => {
+                        let ok = true;
+                        if(filtroIni && lanc.data < filtroIni) ok = false;
+                        if(filtroFim && lanc.data > filtroFim) ok = false;
+                        return ok;
+                    });
+
+                    // Ordenar por vencimento
+                    titulosFiltrados.sort((a,b) => new Date(a.data) - new Date(b.data));
+
+                    titulosFiltrados.forEach(lanc => {
                         const statusClass = lanc.status === 'Pago' || lanc.status === 'Recebido' 
                             ? 'bg-green-100 text-green-800' 
                             : 'bg-yellow-100 text-yellow-800';
                         
                         const btnAction = lanc.status === 'Pendente' 
-                            ? `<button onclick="app.financeiro.baixar(${lanc.id})" class="text-blue-600 hover:underline text-xs">Baixar</button>` 
-                            : '<span class="text-gray-400 text-xs">-</span>';
+                            ? `<button onclick="app.financeiro.abrirModalBaixa(${lanc.id})" class="text-white bg-blue-500 hover:bg-blue-600 px-2 py-1 rounded text-xs font-semibold">Baixar</button>` 
+                            : '<span class="text-gray-400 text-xs cursor-not-allowed">Concluído</span>';
 
                         const row = `
-                            <tr class="bg-white border-b">
-                                <td class="px-6 py-4">${lanc.data}</td>
-                                <td class="px-6 py-4">${lanc.cliente || '-'}</td>
-                                <td class="px-6 py-4">${lanc.descricao} <span class="text-xs text-gray-400 block">${lanc.categoria}</span></td>
-                                <td class="px-6 py-4 font-bold ${lanc.tipo === 'Receber' ? 'text-blue-600' : 'text-red-600'}">R$ ${lanc.valor.toFixed(2)}</td>
-                                <td class="px-6 py-4"><span class="${statusClass} text-xs font-semibold px-2.5 py-0.5 rounded">${lanc.status}</span></td>
-                                <td class="px-6 py-4">${btnAction}</td>
+                            <tr class="bg-white border-b hover:bg-gray-50">
+                                <td class="px-4 py-3 font-semibold">${lanc.data.split('-').reverse().join('/')}</td>
+                                <td class="px-4 py-3 text-xs text-gray-500">${lanc.dataPagamento ? lanc.dataPagamento.split('-').reverse().join('/') : '-'}</td>
+                                <td class="px-4 py-3">${lanc.descricao} <br><span class="text-xs text-gray-400">${lanc.cliente || lanc.categoria}</span></td>
+                                <td class="px-4 py-3 font-bold text-gray-700">R$ ${lanc.valor.toFixed(2)}</td>
+                                <td class="px-4 py-3 font-bold ${lanc.tipo === 'Receber' ? 'text-blue-600' : 'text-red-600'}">R$ ${lanc.valorPago ? lanc.valorPago.toFixed(2) : '0.00'}</td>
+                                <td class="px-4 py-3"><span class="${statusClass} text-xs font-semibold px-2.5 py-0.5 rounded">${lanc.status}</span></td>
+                                <td class="px-4 py-3">${btnAction}</td>
                             </tr>
                         `;
 
-                        if (lanc.tipo === 'Receber') {
-                            tbodyReceber.innerHTML += row;
-                        } else {
-                            tbodyPagar.innerHTML += row;
-                        }
+                        if (lanc.tipo === 'Receber') tbodyReceber.innerHTML += row;
+                        else tbodyPagar.innerHTML += row;
                     });
                 },
-                baixar: function(id) {
+                abrirModalBaixa: function(id) {
                     const lanc = app.data.financeiro.find(l => l.id === id);
-                    if (lanc) {
+                    if(!lanc) return;
+
+                    document.getElementById('baixa-id').value = id;
+                    document.getElementById('baixa-titulo').innerText = lanc.tipo === 'Receber' ? 'Registrar Recebimento' : 'Registrar Pagamento';
+                    document.getElementById('baixa-resumo').innerText = `${lanc.descricao} | Previsto: R$ ${lanc.valor.toFixed(2)}`;
+                    
+                    document.getElementById('baixa-label-data').innerText = lanc.tipo === 'Receber' ? 'Data de Recebimento' : 'Data de Pagamento';
+                    document.getElementById('baixa-label-valor').innerText = lanc.tipo === 'Receber' ? 'Valor Recebido (R$)' : 'Valor Pago (R$)';
+                    
+                    document.getElementById('baixa-data').value = new Date().toISOString().split('T')[0];
+                    document.getElementById('baixa-valor').value = lanc.valor.toFixed(2);
+
+                    const modal = document.getElementById('modal-baixa-financeira');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                },
+                confirmarBaixa: function() {
+                    const id = parseInt(document.getElementById('baixa-id').value);
+                    const dataEfetivada = document.getElementById('baixa-data').value;
+                    const valorEfetivado = parseFloat(document.getElementById('baixa-valor').value);
+
+                    const lanc = app.data.financeiro.find(l => l.id === id);
+                    if (lanc && dataEfetivada && !isNaN(valorEfetivado)) {
                         lanc.status = lanc.tipo === 'Receber' ? 'Recebido' : 'Pago';
+                        lanc.dataPagamento = dataEfetivada;
+                        lanc.valorPago = valorEfetivado;
+                        
                         app.storage.save();
                         app.financeiro.render();
-                        app.ui.renderDashboard(); // Atualiza painel
+                        
+                        document.getElementById('modal-baixa-financeira').classList.add('hidden');
+                        document.getElementById('modal-baixa-financeira').classList.remove('flex');
+                    } else {
+                        alert("Preencha dados válidos para a baixa.");
                     }
                 },
                 abrirModalDespesa: function() {
                     const modal = document.getElementById('modal-despesa');
                     modal.classList.remove('hidden');
                     modal.classList.add('flex');
+                    document.getElementById('desp-desc').value = '';
+                    document.getElementById('desp-valor').value = '';
                 },
                 salvarDespesa: function() {
                     const desc = document.getElementById('desp-desc').value;
@@ -1185,18 +1531,19 @@
 
                     app.data.financeiro.push({
                         id: Date.now(),
-                        data,
+                        data, // Vencimento
                         descricao: desc,
                         categoria: cat,
-                        cliente: '', // Não se aplica a despesa interna geralmente
+                        cliente: '', 
                         valor: valor,
                         tipo: 'Pagar',
-                        status: 'Pendente'
+                        status: 'Pendente',
+                        valorPago: null,
+                        dataPagamento: null
                     });
 
                     app.storage.save();
                     app.financeiro.render();
-                    app.ui.renderDashboard();
                     
                     document.getElementById('modal-despesa').classList.add('hidden');
                     document.getElementById('modal-despesa').classList.remove('flex');
@@ -1212,19 +1559,30 @@
                     this.renderDashboard();
                 },
                 renderDashboard: function() {
-                    // Cálculos
+                    const filtroDept = document.getElementById('dash-filtro-dept').value;
+
                     let totalReceita = 0;
                     let totalDespesa = 0;
                     
                     app.data.financeiro.forEach(f => {
-                        if(f.tipo === 'Receber') totalReceita += f.valor; // Considera tudo faturado como receita no dashboard simples
-                        if(f.tipo === 'Pagar' && f.status === 'Pendente') totalDespesa += f.valor; // Apenas pendentes
+                        // Aplica filtro de departamento/categoria (Vendas entra no departamento Vendas, etc)
+                        if (filtroDept !== 'Todos' && f.categoria !== filtroDept) return;
+
+                        // No dashboard, soma o que foi EFETIVAMENTE pago/recebido para compor Saldo, 
+                        // ou considera o total pendente caso queira visão de fluxo geral? 
+                        // Vamos considerar fluxo realizado + pendente na visão macro para bater com indicadores da versão 1.
+                        // Mas como Saldo de Caixa real = Apenas Pago/Recebido. Farei Saldo Real.
+                        if(f.tipo === 'Receber' && f.status === 'Recebido') totalReceita += f.valorPago;
+                        if(f.tipo === 'Pagar' && f.status === 'Pago') totalDespesa += f.valorPago;
                     });
 
-                    // Alerta de estoque baixo (< 10)
+                    const saldoTotal = totalReceita - totalDespesa;
+
                     const itensBaixoEstoque = app.data.produtos.filter(p => p.estoque < 10).length;
 
-                    // Atualizar DOM
+                    document.getElementById('dash-saldo').innerText = "R$ " + saldoTotal.toFixed(2);
+                    document.getElementById('dash-saldo').className = `text-2xl font-bold ${saldoTotal >= 0 ? 'text-green-600' : 'text-red-600'}`;
+                    
                     document.getElementById('dash-receita').innerText = "R$ " + totalReceita.toFixed(2);
                     document.getElementById('dash-despesa').innerText = "R$ " + totalDespesa.toFixed(2);
                     document.getElementById('dash-pedidos').innerText = app.data.vendas.length;
